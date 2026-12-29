@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mimic Party — Solo</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:ui-rounded,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#2b1710;color:#fff0d8;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 20px;font-weight:800;background:#f5bd54;color:#3a2110;box-shadow:0 4px 0 #a86f1d}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #a86f1d}button:disabled{opacity:.45;cursor:not-allowed}
+button.alt{background:#fff0d8}button.pink{background:#ff718a;color:#fff;box-shadow:0 4px 0 #b83a52}
+#app{position:relative;height:100dvh;width:100vw;overflow:hidden;background:linear-gradient(#6b3a2a 0 58%,#8a4d22 58% 100%)}
+.wall{position:absolute;inset:0 0 42% 0;background:radial-gradient(ellipse at 50% 0,#a05a3a,#633526 65%);border-bottom:6px solid #4a2718}
+.floor{position:absolute;left:-10%;right:-10%;bottom:-4%;height:46%;background:repeating-linear-gradient(90deg,#b06a2e 0 90px,#81431f 90px 94px),linear-gradient(#c47732,#71391f);transform:perspective(500px) rotateX(38deg);transform-origin:bottom;opacity:.95}
+.bulbs{position:absolute;top:8px;left:4%;right:4%;display:flex;justify-content:space-between;pointer-events:none}
+.bulbs i{width:12px;height:12px;border-radius:50%;background:#ffd98a;box-shadow:0 0 18px 6px #ffbe5555;animation:glow 2.8s ease-in-out infinite alternate}
+.bulbs i:nth-child(even){animation-delay:1.2s}@keyframes glow{from{opacity:.65}to{opacity:1}}
+.logo{position:absolute;top:5%;left:50%;transform:translateX(-50%);text-align:center;font-weight:1000;letter-spacing:.04em;font-size:clamp(26px,5vw,54px);color:#fff0d8;text-shadow:0 3px 0 #7a2d3b,0 6px 18px #0008;white-space:nowrap}
+.logo span{color:#ff718a}.vibes{position:absolute;top:calc(5% + clamp(36px,6vw,64px));left:50%;transform:translateX(-50%);color:#ff9db0;font-weight:900;letter-spacing:.28em;font-size:clamp(10px,1.6vw,16px);text-shadow:0 0 12px #ff718a;white-space:nowrap}
+.chair,.sofa,.speaker,.plant{position:absolute;bottom:34%;z-index:1}
+.chair{left:3%;width:110px;height:120px;background:#b83a3a;border-radius:26px 26px 14px 14px;box-shadow:inset 0 -28px #8f2b2b,0 10px 16px #0006}
+.chair:before{content:"";position:absolute;inset:14px 16px 42px;background:#d15454;border-radius:18px}
+.sofa{right:3%;width:170px;height:105px;background:#3f7d55;border-radius:24px;box-shadow:inset 0 -26px #2f5f40,0 10px 16px #0006}
+.sofa:before{content:"";position:absolute;inset:12px 14px 38px;background:#55a06e;border-radius:16px}
+.speaker{width:54px;height:96px;background:#274b73;border-radius:10px;box-shadow:0 8px 14px #0007}
+.speaker:before,.speaker:after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:#16283d;border:4px solid #6fa8d8}
+.speaker:before{top:12px;width:26px;height:26px}.speaker:after{bottom:12px;width:16px;height:16px}
+.sp1{left:15%}.sp2{right:16%}
+.plant{width:44px;height:70px}.plant:before{content:"";position:absolute;bottom:0;left:8px;width:28px;height:30px;background:#a85c25;border-radius:4px 4px 10px 10px}
+.plant:after{content:"";position:absolute;bottom:24px;left:50%;width:8px;height:44px;background:#2f7d46;border-radius:8px;box-shadow:-16px 8px 0 -2px #3fa05c,16px 8px 0 -2px #3fa05c,-8px -6px 0 -2px #55b873,8px -6px 0 -2px #55b873}
+.pl1{left:22%}.pl2{right:23%}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:10px;align-items:flex-start;z-index:20;pointer-events:none}
+#roundBox{background:#2b1710cc;border:2px solid #f5bd54;border-radius:14px;padding:8px 12px;font-weight:1000;min-width:104px}
+#roundBox small{display:block;color:#ff9db0;letter-spacing:.12em}
+#cards{flex:1;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.card{background:#fff0d8;color:#3a2110;border-radius:12px;padding:6px 12px;text-align:center;font-weight:900;transform:rotate(-2deg);box-shadow:0 4px 10px #0006;min-width:86px}
+.card:nth-child(even){transform:rotate(2deg)}.card.active{outline:3px solid #ff718a;transform:translateY(4px) scale(1.06)}
+.card b{display:block;font-size:18px}.card small{letter-spacing:.08em}
+#fsBtn{pointer-events:auto;padding:9px 12px}
+#stage{position:absolute;inset:0;z-index:5}
+.char{position:absolute;bottom:19%;width:92px;height:168px;transform:translateX(-50%);transition:left .9s ease-in-out,bottom .9s ease-in-out,transform .9s ease-in-out;filter:drop-shadow(0 12px 8px #0007)}
+.char .bob{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+.head{position:relative;width:62px;height:62px;margin:auto;border-radius:50%;background:#f2c49b;z-index:3}
+.hair{position:absolute;top:-8px;left:4px;right:4px;height:28px;border-radius:50% 50% 35% 35%;background:var(--hair)}
+.eye{position:absolute;top:27px;width:9px;height:12px;border-radius:50%;background:#241611;animation:blink 4.2s infinite}
+.eye.l{left:16px}.eye.r{right:16px}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.mouth{position:absolute;left:50%;bottom:11px;width:18px;height:6px;transform:translateX(-50%);border-radius:50%;background:#7a2d3b;transition:height .05s}
+.char.speaking .mouth{height:var(--mouth,14px)}
+.body{position:relative;width:58px;height:66px;margin:-4px auto 0;border-radius:22px 22px 14px 14px;background:var(--shirt);z-index:2}
+.arm{position:absolute;top:8px;width:16px;height:52px;border-radius:10px;background:var(--shirt);transform-origin:top center}
+.arm.l{left:-14px;transform:rotate(18deg)}.arm.r{right:-14px;transform:rotate(-18deg)}
+.char.speaking .arm.r{animation:gesture .5s ease-in-out infinite alternate}
+@keyframes gesture{from{transform:rotate(-18deg)}to{transform:rotate(-72deg)}}
+.legs{display:flex;justify-content:center;gap:8px}.leg{width:18px;height:42px;background:#2e3d5c;border-radius:0 0 8px 8px;position:relative}
+.leg:after{content:"";position:absolute;bottom:-7px;left:-3px;width:26px;height:10px;border-radius:6px;background:#fff}
+.name{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#2b1710cc;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:900;white-space:nowrap}
+.char.performing{bottom:12%;transform:translateX(-50%) scale(1.22);z-index:8}
+#mic{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);z-index:7;text-align:center;transition:filter .2s}
+#mic .head2{width:34px;height:48px;margin:auto;border-radius:18px;background:linear-gradient(135deg,#ffe1a0,#c9973f);border:3px solid #7a5518;box-shadow:0 0 0 0 #ffd98a00}
+#mic.live .head2{box-shadow:0 0 26px 8px #ffd98a99}
+#mic .stand{width:6px;height:92px;margin:auto;background:#2b2118}#mic .base{width:58px;height:10px;margin:auto;border-radius:50%;background:#2b2118}
+#panel{position:absolute;z-index:30;left:50%;bottom:14px;transform:translateX(-50%);width:min(680px,94vw);background:#2b1710e6;border:2px solid #f5bd5488;border-radius:20px;padding:14px 16px;text-align:center;backdrop-filter:blur(4px)}
+#panel h1,#panel h2{margin:2px 0 6px}#panel p{margin:5px 0;color:#e8c5a9}
+#transcript{font-size:clamp(18px,3vw,26px);font-weight:900;color:#fff}
+#roman{color:#ffd98a;font-weight:700}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#wave{display:flex;gap:3px;justify-content:center;align-items:center;height:42px;margin:6px 0}
+#wave i{width:6px;height:6px;border-radius:3px;background:#ff718a;transition:height .07s}
+#bigScore{font-size:clamp(44px,9vw,84px);font-weight:1000;color:#ff718a;line-height:1;text-shadow:0 4px 0 #7a2d3b}
+.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;font-size:13px}
+.breakdown div{background:#ffffff14;border-radius:10px;padding:7px}.breakdown b{display:block;font-size:17px;color:#ffd98a}
+table{margin:8px auto;border-collapse:collapse;min-width:min(420px,90%)}td,th{padding:6px 12px;border-bottom:1px solid #ffffff22;text-align:left}
+#timer{font-size:28px;font-weight:1000;color:#ffd98a}.err{color:#ff9db0!important;font-weight:700}
+.confetti{position:absolute;top:-10px;width:10px;height:16px;z-index:40;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:760px){.chair{width:64px;height:76px}.sofa{width:96px;height:68px}.speaker{display:none}.plant{display:none}.char{width:64px;height:126px;bottom:25%}.head{width:46px;height:46px}.body{width:44px;height:50px}.leg{height:30px}.name{font-size:11px}.logo{top:9%}.vibes{display:none}#cards .card{min-width:64px;padding:4px 7px;font-size:12px}.card b{font-size:15px}#roundBox{min-width:78px;font-size:13px}#panel{bottom:8px;padding:10px}}
+@media(max-height:500px){.char{bottom:24%;transform:translateX(-50%) scale(.78)}.char.performing{transform:translateX(-50%) scale(.95);bottom:16%}.logo{font-size:28px;top:12%}.chair,.sofa{bottom:38%}}
+</style></head><body>
+<div id="app">
+ <div class="wall"></div><div class="floor"></div>
+ <div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="logo">MIMIC <span>PARTY</span></div><div class="vibes">GOOD VIBES ONLY</div>
+ <div class="chair"></div><div class="sofa"></div><div class="speaker sp1"></div><div class="speaker sp2"></div><div class="plant pl1"></div><div class="plant pl2"></div>
+ <div id="hud"><div id="roundBox">ROUND 1/5<small>SOLO VS BOTS</small></div><div id="cards"></div><button id="fsBtn" class="alt" title="Fullscreen">⛶</button></div>
+ <div id="stage"></div>
+ <div id="mic"><div class="head2"></div><div class="stand"></div><div class="base"></div></div>
+ <div id="panel"></div>
+</div>
+<script>
+const CLIPS=[{"id": "anime-01-power-up", "title": "Hero Power-Up", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "まだ終わりじゃない！今こそ、限界を超えてみせる！", "roman": "Mada owari janai! Ima koso, genkai wo koete miseru!", "translation": "“It's not over yet! Now I'll surpass my limits!”", "hint": "Shout it like your final form just unlocked.", "dur": 3.92, "file": "voices/anime-01-power-up.mp3"}, {"id": "anime-02-victory", "title": "True Power Victory", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "やった！これが私の本当の力だ！", "roman": "Yatta! Kore ga watashi no hontou no chikara da!", "translation": "“Yes! This is my true power!”", "hint": "Bright victory energy — this is my true power!", "dur": 3.44, "file": "voices/anime-02-victory.mp3"}, {"id": "anime-03-villain-laugh", "title": "Villain's Dark Laugh", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "フフフ…まだ終わりじゃないぞ。", "roman": "Fufufu... mada owari janai zo.", "translation": "“Heh heh heh... this isn't over yet.”", "hint": "The little laugh sells it. Slow, smug, unbothered.", "dur": 4.56, "file": "voices/anime-03-villain-laugh.mp3"}, {"id": "anime-04-shock", "title": "Anime Shock", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "えっ！？そんなはずない！", "roman": "Eh!? Sonna hazu nai!", "translation": "“What?! That can't be!”", "hint": "Short, sharp and stunned. Eyes wide!", "dur": 2.08, "file": "voices/anime-04-shock.mp3"}, {"id": "anime-05-emotional", "title": "Thank You For Believing", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "ありがとう…ずっと信じてくれて。", "roman": "Arigatou... zutto shinjite kurete.", "translation": "“Thank you... for always believing in me.”", "hint": "Holding back tears. Soft and sincere.", "dur": 3.36, "file": "voices/anime-05-emotional.mp3"}, {"id": "reels-01-surprise", "title": "Arre Bhai, Kya Ho Gaya?", "cat": "Viral & Reels Reactions", "lang": "Hindi", "transcript": "अरे भाई! ये क्या हो गया?", "roman": "Are bhai! Ye kya ho gaya?", "translation": "“Oh brother! What just happened?”", "hint": "Full desi reel energy — big eyes, bigger volume.", "dur": 2.56, "file": "voices/reels-01-surprise.mp3"}, {"id": "reels-02-sarcastic", "title": "Wow, Genius", "cat": "Viral & Reels Reactions", "lang": "English", "transcript": "Wow, genius. Truly a master plan.", "roman": "", "translation": "“It can't be! This is incredible!”", "hint": "Dripping sarcasm. Slow clap optional.", "dur": 4.8, "file": "voices/reels-02-sarcastic.mp3"}, {"id": "reels-03-spanish", "title": "¡No Puede Ser!", "cat": "Viral & Reels Reactions", "lang": "Spanish", "transcript": "¡No puede ser! ¡Esto es increíble!", "roman": "Matlab... main aaya kyon tha yahan?", "translation": "“It can't be! This is incredible!”", "hint": "Hands-on-head disbelief, maximum drama.", "dur": 3.2, "file": "voices/reels-03-spanish.mp3"}, {"id": "reels-04-confused", "title": "Main Aaya Kyon Tha?", "cat": "Viral & Reels Reactions", "lang": "Hindi", "transcript": "मतलब… मैं आया क्यों था यहाँ?", "roman": "Matlab... main aaya kyon tha yahan?", "translation": "“I mean... why did I even come here?”", "hint": "Lost, blank, questioning every life choice.", "dur": 3.04, "file": "voices/reels-04-confused.mp3"}, {"id": "reels-05-laugh", "title": "Can't Breathe Laughing", "cat": "Viral & Reels Reactions", "lang": "English", "transcript": "Ha ha ha! Stop, I can't breathe!", "roman": "", "translation": "", "hint": "Laugh like you genuinely can't stop.", "dur": 3.84, "file": "voices/reels-05-laugh.mp3"}, {"id": "movie-01-villain", "title": "Kneel Before Me", "cat": "Dramatic Movie Lines", "lang": "English", "transcript": "You came all this way... only to kneel before me. [laughs darkly]", "roman": "", "translation": "", "hint": "Trailer-villain gravity, ending in a dark laugh.", "dur": 7.2, "file": "voices/movie-01-villain.mp3"}, {"id": "movie-02-hero", "title": "No Turning Back", "cat": "Dramatic Movie Lines", "lang": "English", "transcript": "I didn't come this far to turn back now.", "roman": "Alvida dost... phir milenge, kisi aur kahani mein.", "translation": "“Goodbye friend... we will meet again, in another story.”", "hint": "Quiet resolve. You've come too far to quit.", "dur": 2.96, "file": "voices/movie-02-hero.mp3"}, {"id": "movie-03-farewell", "title": "Alvida, Dost", "cat": "Dramatic Movie Lines", "lang": "Hindi", "transcript": "अलविदा दोस्त… फिर मिलेंगे, किसी और कहानी में।", "roman": "Alvida dost... phir milenge, kisi aur kahani mein.", "translation": "“Goodbye friend... we will meet again, in another story.”", "hint": "A goodbye that promises another story.", "dur": 4.48, "file": "voices/movie-03-farewell.mp3"}, {"id": "movie-04-spanish-villain", "title": "Nadie Sale Sin Mi Permiso", "cat": "Dramatic Movie Lines", "lang": "Spanish", "transcript": "Nadie sale de esta ciudad sin mi permiso.", "roman": "", "translation": "“Nobody leaves this city without my permission.”", "hint": "Nobody leaves without permission. Cold and commanding.", "dur": 4.08, "file": "voices/movie-04-spanish-villain.mp3"}, {"id": "movie-05-victory", "title": "We Stood. We Fought. We Won!", "cat": "Dramatic Movie Lines", "lang": "English", "transcript": "We stood. We fought. We won!", "roman": "Arre bhai! Ye kya ho gaya? Main toh hero banne aaya tha, comedy ban gaya!", "translation": "“Oh brother! What happened? I came to become a hero, I became comedy!”", "hint": "Three beats, each one bigger. Land the last word.", "dur": 4.08, "file": "voices/movie-05-victory.mp3"}, {"id": "comedy-01-hindi", "title": "Hero Banne Aaya Tha", "cat": "Comedy Character Voices", "lang": "Hindi", "transcript": "Arre bhai! Ye kya ho gaya? Main toh hero banne aaya tha, comedy ban gaya!", "roman": "Arre bhai! Ye kya ho gaya? Main toh hero banne aaya tha, comedy ban gaya!", "translation": "“Oh brother! What happened? I came to become a hero, I became comedy!”", "hint": "Came to be the hero, became the comedy.", "dur": 5.2, "file": "voices/comedy-01-hindi.mp3"}, {"id": "comedy-02-baby", "title": "Cookie, Pwease!", "cat": "Comedy Character Voices", "lang": "English", "transcript": "I want my cookie, pwease!", "roman": "Aa... aa... chheenk! Oh, sorry!", "translation": "“Ah... ah... achoo! Oh, sorry!”", "hint": "Maximum cute. The cookie is non-negotiable.", "dur": 3.04, "file": "voices/comedy-02-baby.mp3"}, {"id": "comedy-03-sneeze", "title": "Aa… Aa… Chheenk!", "cat": "Comedy Character Voices", "lang": "Hindi", "transcript": "आ… आ… छींक! ओह, सॉरी!", "roman": "Aa... aa... chheenk! Oh, sorry!", "translation": "“Ah... ah... achoo! Oh, sorry!”", "hint": "Build it up… build it up… CHHEENK!", "dur": 3.68, "file": "voices/comedy-03-sneeze.mp3"}, {"id": "comedy-04-announcer", "title": "The Goat Has Entered", "cat": "Comedy Character Voices", "lang": "English", "transcript": "Ladies and gentlemen, the goat has entered the building!", "roman": "", "translation": "“Heh heh heh... it wasn't me, I swear.”", "hint": "Announce the goat like royalty has arrived.", "dur": 4.0, "file": "voices/comedy-04-announcer.mp3"}, {"id": "comedy-05-nervous", "title": "Yo No Fui, Lo Juro", "cat": "Comedy Character Voices", "lang": "Spanish", "transcript": "Je je je… yo no fui, lo juro.", "roman": "Kabe no mukou ni jiyuu ga aru nara, ore wa susumi tsuzukeru!", "translation": "“Heh heh heh... it wasn't me, I swear.”", "hint": "Guilty nervous laughter. It definitely was you.", "dur": 3.28, "file": "voices/comedy-05-nervous.mp3"}, {"id": "anime-extra-01-freedom", "title": "Freedom Beyond the Wall", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "壁の向こうに自由があるなら、俺は進み続ける！", "roman": "Kabe no mukou ni jiyuu ga aru nara, ore wa susumi tsuzukeru!", "translation": "“If freedom lies beyond the wall, I will keep advancing!”", "hint": "Beyond the wall is freedom — shout it like you mean to reach it.", "dur": 3.68, "file": "voices/anime-extra-01-freedom.mp3"}, {"id": "anime-extra-02-comrades", "title": "Don't Give Up, Everyone!", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "みんな、諦めるな！最後まで戦うんだ！", "roman": "Minna, akirameru na! Saigo made tatakau nda!", "translation": "“Everyone, don't give up! We fight to the end!”", "hint": "Rally the whole squad — nobody surrenders today.", "dur": 3.12, "file": "voices/anime-extra-02-comrades.mp3"}, {"id": "anime-extra-03-walls", "title": "The Walls Can't Protect You", "cat": "Anime Dialogue", "lang": "English", "transcript": "The walls cannot protect you forever.", "roman": "Kyojin no ashioto da... minna, nigete!", "translation": "“Those are giant footsteps... everyone, run!”", "hint": "Slow, deep and terrifying. The giant is already inside.", "dur": 3.68, "file": "voices/anime-extra-03-walls.mp3"}, {"id": "anime-extra-04-giant-steps", "title": "Giant Footsteps — Run!", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "巨人の足音だ…みんな、逃げて！", "roman": "Kyojin no ashioto da... minna, nigete!", "translation": "“Those are giant footsteps... everyone, run!”", "hint": "Panic! Something huge is coming this way.", "dur": 2.88, "file": "voices/anime-extra-04-giant-steps.mp3"}, {"id": "anime-extra-05-promise", "title": "I Promise I'll Come Back", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "約束する、必ず帰ってくるから。", "roman": "Yakusoku suru, kanarazu kaette kuru kara.", "translation": "“I promise, I will definitely come back.”", "hint": "Soft, tearful promise before the big battle.", "dur": 3.44, "file": "voices/anime-extra-05-promise.mp3"}, {"id": "mouse-01-spark", "title": "Spark Squeaks", "cat": "Cute Electric Mouse", "lang": "Japanese", "transcript": "Pii-pii! Pii-pii-pii!", "roman": "", "translation": "“Cute electric mouse squeaks”", "hint": "Tiny electric squeaks — cheeks sparking with joy.", "dur": 3.52, "file": "voices/mouse-01-spark.mp3"}, {"id": "mouse-02-surprise", "title": "Surprised Squeak", "cat": "Cute Electric Mouse", "lang": "Japanese", "transcript": "Pii?! Chuuu!", "roman": "", "translation": "“Surprised cute electric squeak”", "hint": "A shocked little squeak, then a long chuuu.", "dur": 1.92, "file": "voices/mouse-02-surprise.mp3"}, {"id": "mouse-03-happy", "title": "Happy Mouse Song", "cat": "Cute Electric Mouse", "lang": "Japanese", "transcript": "Pii-pii-pii, chuu chuu chuu!", "roman": "Nenu vaste, scene maaripotundi!", "translation": "“Happy cute electric mouse song”", "hint": "The happiest squeaky song ever sung.", "dur": 2.56, "file": "voices/mouse-03-happy.mp3"}, {"id": "telugu-01-mass-entry", "title": "Scene Maaripotundi!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "నేను వస్తే, సీన్ మారిపోతుంది!", "roman": "Nenu vaste, scene maaripotundi!", "translation": "“When I arrive, the whole scene changes!”", "hint": "Mass entry energy — the whole scene changes when you arrive.", "dur": 2.8, "file": "voices/telugu-01-mass-entry.mp3"}, {"id": "telugu-02-plan", "title": "Naa Plan Vinu!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "అరేయ్, నా ప్లాన్ విను, కన్ఫ్యూజ్ అవ్వకు!", "roman": "Arey, naa plan vinu, confuse avvaku!", "translation": "“Hey, listen to my plan, don't get confused!”", "hint": "Comedy plan explanation — don't get confused!", "dur": 2.96, "file": "voices/telugu-02-plan.mp3"}, {"id": "telugu-03-overaction", "title": "Entha Over Action?", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "ఏంటి రా, ఇంత ఓవర్ యాక్షన్?", "roman": "Enti raa, intha over action?", "translation": "“What is this, so much overacting?”", "hint": "Sassy reaction to maximum overacting.", "dur": 2.8, "file": "voices/telugu-03-overaction.mp3"}, {"id": "telugu-04-final-word", "title": "Naa Maate Final!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "నా మాటే ఫైనల్, అర్థమైందా?", "roman": "Naa maate final, arthamaindaa?", "translation": "“My word is final, understood?”", "hint": "Deep, final-word authority. Arthamaindaa?", "dur": 2.8, "file": "voices/telugu-04-final-word.mp3"}, {"id": "telugu-05-surprise", "title": "Ayyo! Oohinchaledu!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "అయ్యో, ఇది నేను ఊహించలేదు రా!", "roman": "Ayyo, idi nenu oohinchaledu raa!", "translation": "“Oh no, I never expected this!”", "hint": "Big shocked reaction — you never saw it coming.", "dur": 3.12, "file": "voices/telugu-05-surprise.mp3"}, {"id": "telugu-06-no-fear", "title": "Bhayapadanu!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "భయపడను, వెనక్కి తగ్గను!", "roman": "Bhayapadanu, venakki thagganu!", "translation": "“I will not fear, I will not step back!”", "hint": "No fear, no stepping back. Full mass courage.", "dur": 2.64, "file": "voices/telugu-06-no-fear.mp3"}, {"id": "telugu-07-biryani", "title": "Mundhu Biryani!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "ముందు బిర్యానీ, తర్వాత మిగతా పనులు!", "roman": "Mundu biryani, tarvaata migata panulu!", "translation": "“Biryani first, everything else later!”", "hint": "Biryani first, everything else later. Priorities!", "dur": 3.52, "file": "voices/telugu-07-biryani.mp3"}];
+const PLAYERS=[
+ {name:"YOU",shirt:"#e64545",hair:"#241611",x:18,total:0,bot:false},
+ {name:"Maddy Bot",shirt:"#3a7bd5",hair:"#5a3a1a",x:38,total:0,bot:true,skill:.62},
+ {name:"Tarun Bot",shirt:"#e64545",hair:"#111",x:62,total:0,bot:true,skill:.55},
+ {name:"Music Bot",shirt:"#f5bd54",hair:"#7a2d3b",x:82,total:0,bot:true,skill:.7}];
+let round=0,used=new Set(),clip=null,phase="home",audio=new Audio(),recorder=null,stream=null,chunks=[],recStart=0,recTimer=null,analyser=null,levelRAF=null,lastBlob=null,roundScores={};
+const $=s=>document.querySelector(s),panel=$("#panel"),stage=$("#stage");
+function chars(){stage.innerHTML=PLAYERS.map((p,i)=>`<div class="char" id="char${i}" style="left:${p.x}%;--shirt:${p.shirt};--hair:${p.hair}"><div class="name">${p.name}</div><div class="bob" style="animation-delay:${i*.7}s"><div class="head"><div class="hair"></div><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div><div class="body"><div class="arm l"></div><div class="arm r"></div></div><div class="legs"><div class="leg"></div><div class="leg"></div></div></div></div>`).join("")}
+function cards(active=-1){$("#cards").innerHTML=PLAYERS.map((p,i)=>`<div class="card ${i===active?'active':''}"><small>${p.name}</small><b>${p.total} PTS</b></div>`).join("");
+ $("#roundBox").innerHTML=`ROUND ${Math.min(round+1,5)}/5<small>${phase.toUpperCase()}</small>`}
+function setPhase(p,active=-1){phase=p;cards(active)}
+function home(){round=0;used.clear();PLAYERS.forEach(p=>p.total=0);chars();setPhase("home");
+ panel.innerHTML=`<h1>Hear it. Echo it. Closest voice wins.</h1><p>Solo vs 3 bots · 5 rounds · 35 ElevenLabs voices · mic needed</p>
+ <div class="row"><button id="play">▶ Play Solo</button><button id="fs2" class="alt">⛶ Full screen</button></div>
+ <p>Tip: rotate phone sideways for the full stage.</p>`;
+ $("#play").onclick=startRound;$("#fs2").onclick=fullscreen}
+function pick(){let pool=CLIPS.filter(c=>!used.has(c.id));clip=pool[Math.floor(Math.random()*pool.length)];used.add(clip.id)}
+function startRound(){pick();roundScores={};chars();setPhase("listen");
+ panel.innerHTML=`<h2>${clip.title}</h2><p>${clip.cat} · ${clip.lang} · listen carefully</p>
+ <div id="transcript">${clip.transcript}</div>${clip.roman?`<div id="roman">${clip.roman}</div>`:""}
+ ${clip.translation?`<p>${clip.translation}</p>`:""}<p>${clip.hint||""}</p>
+ <div class="row"><button id="listen">▶ Play voice</button><button id="ready" class="pink">🎤 I'm ready — record</button></div><p id="msg"></p>`;
+ $("#listen").onclick=playClip;$("#ready").onclick=countdown;playClip()}
+function playClip(){audio.pause();audio=new Audio(clip.file);audio.play().catch(()=>{let m=$("#msg");if(m)m.textContent="Tap Play voice to hear it."});
+ const c=$("#char1");c.classList.add("speaking");audio.onended=()=>c.classList.remove("speaking")}
+async function countdown(){audio.pause();setPhase("countdown",0);let n=3;
+ panel.innerHTML=`<h2>Everyone at once — one shot only!</h2><div id="bigScore">${n}</div><p>Get ready to mimic: <b>${clip.title}</b></p>`;
+ const iv=setInterval(()=>{n--;if(n>0)$("#bigScore").textContent=n;else{clearInterval(iv);record()}},750)}
+async function record(){setPhase("recording",0);
+ panel.innerHTML=`<h2>🎤 Your turn — mimic it!</h2><div id="transcript">${clip.transcript}</div>${clip.roman?`<div id="roman">${clip.roman}</div>`:""}
+ <div id="wave">${"<i></i>".repeat(24)}</div><div id="timer">8.0</div>
+ <div class="row"><button id="stop" class="pink">■ Done</button></div><p id="msg"></p>`;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+ }catch(e){micError();return}
+ chunks=[];recorder=new MediaRecorder(stream);
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onstop=finishRecord;recorder.start();recStart=performance.now();
+ $("#char0").classList.add("performing","speaking");$("#char0").style.left="44%";$("#mic").classList.add("live");
+ const ctx=new (window.AudioContext||window.webkitAudioContext)();analyser=ctx.createAnalyser();analyser.fftSize=256;
+ ctx.createMediaStreamSource(stream).connect(analyser);drawLevel();
+ $("#stop").onclick=stopRecord;
+ recTimer=setInterval(()=>{let left=8-(performance.now()-recStart)/1000;$("#timer").textContent=Math.max(0,left).toFixed(1);if(left<=0)stopRecord()},100)}
+function drawLevel(){const data=new Uint8Array(analyser.frequencyBinCount),bars=document.querySelectorAll("#wave i");
+ const tick=()=>{if(!analyser)return;analyser.getByteFrequencyData(data);
+  let sum=0;data.forEach(v=>sum+=v);let lvl=sum/data.length/255;
+  bars.forEach((b,i)=>{b.style.height=(5+Math.abs(Math.sin(i*1.7+performance.now()/90))*lvl*90)+"px"});
+  $("#char0").style.setProperty("--mouth",(5+lvl*46)+"px");levelRAF=requestAnimationFrame(tick)};tick()}
+function stopRecord(){if(recorder&&recorder.state!=="inactive")recorder.stop()}
+function micError(){setPhase("mic blocked");
+ panel.innerHTML=`<h2>Microphone blocked</h2><p class="err">Chrome needs mic permission to score you. Allow it in the address-bar site settings, then try again.</p>
+ <div class="row"><button id="retry">Try again</button><button id="skip" class="alt">Skip round (0)</button></div>`;
+ $("#retry").onclick=countdown;$("#skip").onclick=()=>reveal({total:0,parts:null,note:"Skipped — no recording."})}
+async function finishRecord(){clearInterval(recTimer);cancelAnimationFrame(levelRAF);analyser=null;
+ stream&&stream.getTracks().forEach(t=>t.stop());
+ $("#char0").classList.remove("speaking");$("#mic").classList.remove("live");
+ lastBlob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+ setPhase("analyzing",0);panel.innerHTML=`<h2>Analyzing your voice…</h2><p>Comparing timing, pitch and delivery with the original.</p>`;
+ try{const score=await scoreRecording(lastBlob);reveal(score)}
+ catch(e){reveal({total:0,parts:null,note:"Could not analyze that recording — try closer to the mic."})}}
+/* ---- local approximate scoring: envelope + pitch contour ---- */
+async function decode(blobOrUrl){const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ const buf=typeof blobOrUrl==="string"?await (await fetch(blobOrUrl)).arrayBuffer():await blobOrUrl.arrayBuffer();
+ const ab=await ctx.decodeAudioData(buf);ctx.close();return ab}
+function features(ab){const d=ab.getChannelData(0),sr=ab.sampleRate,frame=Math.floor(sr*.05),frames=[];
+ for(let i=0;i+frame<d.length;i+=frame){let s=0;for(let j=0;j<frame;j+=4)s+=d[i+j]*d[i+j];
+  frames.push(Math.sqrt(s/(frame/4)))}
+ const peak=Math.max(...frames,.001),voiced=frames.filter(f=>f>peak*.18);
+ const env=[];for(let b=0;b<20;b++){const seg=frames.slice(Math.floor(b*frames.length/20),Math.floor((b+1)*frames.length/20));
+  env.push(seg.length?Math.max(...seg)/peak:0)}
+ return{frames,peak,voicedSec:voiced.length*.05,env,pitch:pitchContour(d,sr)}}
+function pitchContour(d,sr){const out=[],win=Math.floor(sr*.06);
+ for(let start=0;start+win<d.length&&out.length<40;start+=Math.floor(sr*.1)){
+  let best=0,bestLag=0;const minLag=Math.floor(sr/400),maxLag=Math.floor(sr/70);
+  for(let lag=minLag;lag<maxLag;lag+=2){let s=0;for(let i=0;i<win-lag;i+=4)s+=d[start+i]*d[start+i+lag];
+   if(s>best){best=s;bestLag=lag}}
+  out.push(bestLag?sr/bestLag:0)}
+ const vals=out.filter(v=>v>0).sort((a,b)=>a-b),med=vals.length?vals[Math.floor(vals.length/2)]:150;
+ return out.map(v=>v?Math.log2(v/med):0)}
+function corr(a,b){const n=Math.min(a.length,b.length);if(!n)return 0;
+ const ma=a.reduce((s,v)=>s+v,0)/n,mb=b.reduce((s,v)=>s+v,0)/n;let num=0,da=0,db=0;
+ for(let i=0;i<n;i++){num+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2}
+ return da&&db?num/Math.sqrt(da*db):0}
+const clamp01=v=>Math.max(0,Math.min(1,v));
+async function scoreRecording(blob){const[refAb,myAb]=await Promise.all([decode(clip.file),decode(blob)]);
+ const ref=features(refAb),me=features(myAb);
+ if(me.peak<.01||me.voicedSec<.25)return{total:0,parts:null,note:"Too quiet — almost no voice heard."};
+ const envSim=clamp01((corr(ref.env,me.env)+1)/2);
+ const durSim=clamp01(1-Math.abs(Math.log((me.voicedSec+.1)/(ref.voicedSec+.1)))/1.2);
+ const pitchSim=clamp01((corr(ref.pitch,me.pitch)+1)/2);
+ const energy=clamp01(me.peak*2.2);
+ const shape=clamp01(envSim*.65+pitchSim*.35);
+ const parts={content:Math.round(25*shape),pron:Math.round(25*clamp01(shape*.8+durSim*.2)),
+  timing:Math.round(15*clamp01(durSim*.6+envSim*.4)),pitch:Math.round(15*pitchSim),
+  delivery:Math.round(10*clamp01(energy*.6+envSim*.4)),similar:Math.round(10*shape)};
+ const total=Object.values(parts).reduce((s,v)=>s+v,0);
+ return{total,parts,note:"Local approx score (timing/pitch/delivery shape) — full server scoring is in the Muse multiplayer game."}}
+function botScore(p){return Math.round(30+p.skill*45+Math.random()*22)}
+function reveal(score){setPhase("reveal",0);roundScores[0]=score.total;PLAYERS[0].total+=score.total;
+ PLAYERS.forEach((p,i)=>{if(p.bot){roundScores[i]=botScore(p);p.total+=roundScores[i]}});cards(0);
+ [1,2,3].forEach(i=>$("#char"+i).classList.add("speaking"));
+ setTimeout(()=>[1,2,3].forEach(i=>$("#char"+i).classList.remove("speaking")),1600);
+ const p=score.parts;
+ panel.innerHTML=`<p style="letter-spacing:.25em;font-weight:900">VOICE MATCH ACCURACY</p><div id="bigScore">0/100</div>
+ ${p?`<div class="breakdown">
+  <div>Content<b>${p.content}/25</b></div><div>Pronunciation<b>${p.pron}/25</b></div><div>Timing<b>${p.timing}/15</b></div>
+  <div>Pitch<b>${p.pitch}/15</b></div><div>Delivery<b>${p.delivery}/10</b></div><div>Similarity<b>${p.similar}/10</b></div></div>`:""}
+ <p>${score.total>=75?"🔥 That was scary-close!":score.total>=50?"😂 The bots are nervous!":score.total>0?"🎤 Brave. The mic believes in you.":""}</p>
+ <p>${score.note||""}</p>
+ <div class="row">${lastBlob?`<button id="mine" class="alt">▶ My take</button>`:""}<button id="orig" class="alt">▶ Original</button>
+ <button id="next" class="pink">${round>=4?"Final results":"Next round"}</button></div>`;
+ let shown=0;const iv=setInterval(()=>{shown+=Math.ceil(score.total/24)||1;
+  if(shown>=score.total){shown=score.total;clearInterval(iv)}$("#bigScore").textContent=shown+"/100"},45);
+ if(lastBlob)$("#mine").onclick=()=>{audio.pause();audio=new Audio(URL.createObjectURL(lastBlob));audio.play()};
+ $("#orig").onclick=playClip;
+ $("#next").onclick=()=>{audio.pause();lastBlob=null;round++;round>=5?finale():startRound()}}
+function finale(){setPhase("finale");const ranked=[...PLAYERS].map((p,i)=>({...p,i})).sort((a,b)=>b.total-a.total);
+ const win=ranked[0];$("#char"+win.i).classList.add("performing","speaking");$("#char"+win.i).style.left="44%";
+ for(let i=0;i<70;i++){const c=document.createElement("div");c.className="confetti";
+  c.style.left=Math.random()*100+"vw";c.style.background=["#ff718a","#f5bd54","#55b873","#6fa8d8"][i%4];
+  c.style.animationDelay=(Math.random()*.8)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}
+ panel.innerHTML=`<h1>🏆 ${win.name} wins!</h1>
+ <table><tr><th>#</th><th>Player</th><th>Points</th></tr>
+ ${ranked.map((p,i)=>`<tr><td>${i+1}</td><td>${p.name}</td><td><b>${p.total}</b></td></tr>`).join("")}</table>
+ <div class="row"><button id="again">▶ Play again</button></div>`;
+ $("#again").onclick=home}
+function fullscreen(){const el=document.documentElement;
+ if(document.fullscreenElement)document.exitFullscreen();
+ else if(el.requestFullscreen)el.requestFullscreen().then(()=>{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}).catch(()=>{})}
+$("#fsBtn").onclick=fullscreen;
+home();
+</script></body></html>
