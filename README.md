@@ -1,5 +1,12 @@
 # Mimic Party 🎤
 
+## Play now
+
+Play now: https://aghaali97.github.io/mimic-party/?v=3
+
+Multiplayer: Create a private room and share the join code. Friends open the link above, join with the code, tap Ready, and the host starts the game. 4-8 players, no account needed.
+
+
 A multiplayer voice-imitation party game. Everyone hears the same challenge
 clip, then each player walks to the centre microphone on a living-room stage,
 performs an 8-second imitation, and gets an automatic **voice-match accuracy
