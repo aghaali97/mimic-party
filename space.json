@@ -1,0 +1,8 @@
+{
+  "description": "Multiplayer voice imitation party game with Pop Culture Voice Challenges, rooms and blind voting.",
+  "entry": "client/dist/index.html",
+  "name": "Mimic Party",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "echo-party"
+}

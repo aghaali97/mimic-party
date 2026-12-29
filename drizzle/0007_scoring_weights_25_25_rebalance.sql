@@ -1,0 +1,1 @@
+UPDATE rooms SET weights = '{"content":25,"pronunciation":25,"timing":15,"pitch":15,"delivery":10,"similarity":10}' WHERE weights = '{"content":30,"pronunciation":20,"timing":15,"pitch":15,"delivery":10,"similarity":10}';

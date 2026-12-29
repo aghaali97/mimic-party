@@ -1,0 +1,1 @@
+ALTER TABLE rooms ADD COLUMN pack TEXT NOT NULL DEFAULT 'pop-culture';

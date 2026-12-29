@@ -1,0 +1,1 @@
+ALTER TABLE players ADD COLUMN round_scores TEXT NOT NULL DEFAULT '[]';
