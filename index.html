@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mimic Party — Solo</title>
+<title>Mimic Party — Multiplayer</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;font-family:ui-rounded,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#2b1710;color:#fff0d8;overflow:hidden}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 20px;font-weight:800;background:#f5bd54;color:#3a2110;box-shadow:0 4px 0 #a86f1d}
@@ -68,6 +69,7 @@ button.alt{background:#fff0d8}button.pink{background:#ff718a;color:#fff;box-shad
 .breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;font-size:13px}
 .breakdown div{background:#ffffff14;border-radius:10px;padding:7px}.breakdown b{display:block;font-size:17px;color:#ffd98a}
 table{margin:8px auto;border-collapse:collapse;min-width:min(420px,90%)}td,th{padding:6px 12px;border-bottom:1px solid #ffffff22;text-align:left}
+input{font:inherit;font-weight:800;border:2px solid #f5bd54;border-radius:12px;padding:11px 14px;background:#fff0d8;color:#3a2110;max-width:190px;text-transform:none}input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;width:150px}.codeBig{font-size:42px;font-weight:1000;letter-spacing:.3em;color:#ffd98a}.ready{color:#7ee2a0}.wait{color:#ff9db0}
 #timer{font-size:28px;font-weight:1000;color:#ffd98a}.err{color:#ff9db0!important;font-weight:700}
 .confetti{position:absolute;top:-10px;width:10px;height:16px;z-index:40;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
@@ -86,36 +88,45 @@ table{margin:8px auto;border-collapse:collapse;min-width:min(420px,90%)}td,th{pa
 </div>
 <script>
 const CLIPS=[{"id": "anime-01-power-up", "title": "Hero Power-Up", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "まだ終わりじゃない！今こそ、限界を超えてみせる！", "roman": "Mada owari janai! Ima koso, genkai wo koete miseru!", "translation": "“It's not over yet! Now I'll surpass my limits!”", "hint": "Shout it like your final form just unlocked.", "dur": 3.92, "file": "voices/anime-01-power-up.mp3"}, {"id": "anime-02-victory", "title": "True Power Victory", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "やった！これが私の本当の力だ！", "roman": "Yatta! Kore ga watashi no hontou no chikara da!", "translation": "“Yes! This is my true power!”", "hint": "Bright victory energy — this is my true power!", "dur": 3.44, "file": "voices/anime-02-victory.mp3"}, {"id": "anime-03-villain-laugh", "title": "Villain's Dark Laugh", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "フフフ…まだ終わりじゃないぞ。", "roman": "Fufufu... mada owari janai zo.", "translation": "“Heh heh heh... this isn't over yet.”", "hint": "The little laugh sells it. Slow, smug, unbothered.", "dur": 4.56, "file": "voices/anime-03-villain-laugh.mp3"}, {"id": "anime-04-shock", "title": "Anime Shock", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "えっ！？そんなはずない！", "roman": "Eh!? Sonna hazu nai!", "translation": "“What?! That can't be!”", "hint": "Short, sharp and stunned. Eyes wide!", "dur": 2.08, "file": "voices/anime-04-shock.mp3"}, {"id": "anime-05-emotional", "title": "Thank You For Believing", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "ありがとう…ずっと信じてくれて。", "roman": "Arigatou... zutto shinjite kurete.", "translation": "“Thank you... for always believing in me.”", "hint": "Holding back tears. Soft and sincere.", "dur": 3.36, "file": "voices/anime-05-emotional.mp3"}, {"id": "reels-01-surprise", "title": "Arre Bhai, Kya Ho Gaya?", "cat": "Viral & Reels Reactions", "lang": "Hindi", "transcript": "अरे भाई! ये क्या हो गया?", "roman": "Are bhai! Ye kya ho gaya?", "translation": "“Oh brother! What just happened?”", "hint": "Full desi reel energy — big eyes, bigger volume.", "dur": 2.56, "file": "voices/reels-01-surprise.mp3"}, {"id": "reels-02-sarcastic", "title": "Wow, Genius", "cat": "Viral & Reels Reactions", "lang": "English", "transcript": "Wow, genius. Truly a master plan.", "roman": "", "translation": "“It can't be! This is incredible!”", "hint": "Dripping sarcasm. Slow clap optional.", "dur": 4.8, "file": "voices/reels-02-sarcastic.mp3"}, {"id": "reels-03-spanish", "title": "¡No Puede Ser!", "cat": "Viral & Reels Reactions", "lang": "Spanish", "transcript": "¡No puede ser! ¡Esto es increíble!", "roman": "Matlab... main aaya kyon tha yahan?", "translation": "“It can't be! This is incredible!”", "hint": "Hands-on-head disbelief, maximum drama.", "dur": 3.2, "file": "voices/reels-03-spanish.mp3"}, {"id": "reels-04-confused", "title": "Main Aaya Kyon Tha?", "cat": "Viral & Reels Reactions", "lang": "Hindi", "transcript": "मतलब… मैं आया क्यों था यहाँ?", "roman": "Matlab... main aaya kyon tha yahan?", "translation": "“I mean... why did I even come here?”", "hint": "Lost, blank, questioning every life choice.", "dur": 3.04, "file": "voices/reels-04-confused.mp3"}, {"id": "reels-05-laugh", "title": "Can't Breathe Laughing", "cat": "Viral & Reels Reactions", "lang": "English", "transcript": "Ha ha ha! Stop, I can't breathe!", "roman": "", "translation": "", "hint": "Laugh like you genuinely can't stop.", "dur": 3.84, "file": "voices/reels-05-laugh.mp3"}, {"id": "movie-01-villain", "title": "Kneel Before Me", "cat": "Dramatic Movie Lines", "lang": "English", "transcript": "You came all this way... only to kneel before me. [laughs darkly]", "roman": "", "translation": "", "hint": "Trailer-villain gravity, ending in a dark laugh.", "dur": 7.2, "file": "voices/movie-01-villain.mp3"}, {"id": "movie-02-hero", "title": "No Turning Back", "cat": "Dramatic Movie Lines", "lang": "English", "transcript": "I didn't come this far to turn back now.", "roman": "Alvida dost... phir milenge, kisi aur kahani mein.", "translation": "“Goodbye friend... we will meet again, in another story.”", "hint": "Quiet resolve. You've come too far to quit.", "dur": 2.96, "file": "voices/movie-02-hero.mp3"}, {"id": "movie-03-farewell", "title": "Alvida, Dost", "cat": "Dramatic Movie Lines", "lang": "Hindi", "transcript": "अलविदा दोस्त… फिर मिलेंगे, किसी और कहानी में।", "roman": "Alvida dost... phir milenge, kisi aur kahani mein.", "translation": "“Goodbye friend... we will meet again, in another story.”", "hint": "A goodbye that promises another story.", "dur": 4.48, "file": "voices/movie-03-farewell.mp3"}, {"id": "movie-04-spanish-villain", "title": "Nadie Sale Sin Mi Permiso", "cat": "Dramatic Movie Lines", "lang": "Spanish", "transcript": "Nadie sale de esta ciudad sin mi permiso.", "roman": "", "translation": "“Nobody leaves this city without my permission.”", "hint": "Nobody leaves without permission. Cold and commanding.", "dur": 4.08, "file": "voices/movie-04-spanish-villain.mp3"}, {"id": "movie-05-victory", "title": "We Stood. We Fought. We Won!", "cat": "Dramatic Movie Lines", "lang": "English", "transcript": "We stood. We fought. We won!", "roman": "Arre bhai! Ye kya ho gaya? Main toh hero banne aaya tha, comedy ban gaya!", "translation": "“Oh brother! What happened? I came to become a hero, I became comedy!”", "hint": "Three beats, each one bigger. Land the last word.", "dur": 4.08, "file": "voices/movie-05-victory.mp3"}, {"id": "comedy-01-hindi", "title": "Hero Banne Aaya Tha", "cat": "Comedy Character Voices", "lang": "Hindi", "transcript": "Arre bhai! Ye kya ho gaya? Main toh hero banne aaya tha, comedy ban gaya!", "roman": "Arre bhai! Ye kya ho gaya? Main toh hero banne aaya tha, comedy ban gaya!", "translation": "“Oh brother! What happened? I came to become a hero, I became comedy!”", "hint": "Came to be the hero, became the comedy.", "dur": 5.2, "file": "voices/comedy-01-hindi.mp3"}, {"id": "comedy-02-baby", "title": "Cookie, Pwease!", "cat": "Comedy Character Voices", "lang": "English", "transcript": "I want my cookie, pwease!", "roman": "Aa... aa... chheenk! Oh, sorry!", "translation": "“Ah... ah... achoo! Oh, sorry!”", "hint": "Maximum cute. The cookie is non-negotiable.", "dur": 3.04, "file": "voices/comedy-02-baby.mp3"}, {"id": "comedy-03-sneeze", "title": "Aa… Aa… Chheenk!", "cat": "Comedy Character Voices", "lang": "Hindi", "transcript": "आ… आ… छींक! ओह, सॉरी!", "roman": "Aa... aa... chheenk! Oh, sorry!", "translation": "“Ah... ah... achoo! Oh, sorry!”", "hint": "Build it up… build it up… CHHEENK!", "dur": 3.68, "file": "voices/comedy-03-sneeze.mp3"}, {"id": "comedy-04-announcer", "title": "The Goat Has Entered", "cat": "Comedy Character Voices", "lang": "English", "transcript": "Ladies and gentlemen, the goat has entered the building!", "roman": "", "translation": "“Heh heh heh... it wasn't me, I swear.”", "hint": "Announce the goat like royalty has arrived.", "dur": 4.0, "file": "voices/comedy-04-announcer.mp3"}, {"id": "comedy-05-nervous", "title": "Yo No Fui, Lo Juro", "cat": "Comedy Character Voices", "lang": "Spanish", "transcript": "Je je je… yo no fui, lo juro.", "roman": "Kabe no mukou ni jiyuu ga aru nara, ore wa susumi tsuzukeru!", "translation": "“Heh heh heh... it wasn't me, I swear.”", "hint": "Guilty nervous laughter. It definitely was you.", "dur": 3.28, "file": "voices/comedy-05-nervous.mp3"}, {"id": "anime-extra-01-freedom", "title": "Freedom Beyond the Wall", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "壁の向こうに自由があるなら、俺は進み続ける！", "roman": "Kabe no mukou ni jiyuu ga aru nara, ore wa susumi tsuzukeru!", "translation": "“If freedom lies beyond the wall, I will keep advancing!”", "hint": "Beyond the wall is freedom — shout it like you mean to reach it.", "dur": 3.68, "file": "voices/anime-extra-01-freedom.mp3"}, {"id": "anime-extra-02-comrades", "title": "Don't Give Up, Everyone!", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "みんな、諦めるな！最後まで戦うんだ！", "roman": "Minna, akirameru na! Saigo made tatakau nda!", "translation": "“Everyone, don't give up! We fight to the end!”", "hint": "Rally the whole squad — nobody surrenders today.", "dur": 3.12, "file": "voices/anime-extra-02-comrades.mp3"}, {"id": "anime-extra-03-walls", "title": "The Walls Can't Protect You", "cat": "Anime Dialogue", "lang": "English", "transcript": "The walls cannot protect you forever.", "roman": "Kyojin no ashioto da... minna, nigete!", "translation": "“Those are giant footsteps... everyone, run!”", "hint": "Slow, deep and terrifying. The giant is already inside.", "dur": 3.68, "file": "voices/anime-extra-03-walls.mp3"}, {"id": "anime-extra-04-giant-steps", "title": "Giant Footsteps — Run!", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "巨人の足音だ…みんな、逃げて！", "roman": "Kyojin no ashioto da... minna, nigete!", "translation": "“Those are giant footsteps... everyone, run!”", "hint": "Panic! Something huge is coming this way.", "dur": 2.88, "file": "voices/anime-extra-04-giant-steps.mp3"}, {"id": "anime-extra-05-promise", "title": "I Promise I'll Come Back", "cat": "Anime Dialogue", "lang": "Japanese", "transcript": "約束する、必ず帰ってくるから。", "roman": "Yakusoku suru, kanarazu kaette kuru kara.", "translation": "“I promise, I will definitely come back.”", "hint": "Soft, tearful promise before the big battle.", "dur": 3.44, "file": "voices/anime-extra-05-promise.mp3"}, {"id": "mouse-01-spark", "title": "Spark Squeaks", "cat": "Cute Electric Mouse", "lang": "Japanese", "transcript": "Pii-pii! Pii-pii-pii!", "roman": "", "translation": "“Cute electric mouse squeaks”", "hint": "Tiny electric squeaks — cheeks sparking with joy.", "dur": 3.52, "file": "voices/mouse-01-spark.mp3"}, {"id": "mouse-02-surprise", "title": "Surprised Squeak", "cat": "Cute Electric Mouse", "lang": "Japanese", "transcript": "Pii?! Chuuu!", "roman": "", "translation": "“Surprised cute electric squeak”", "hint": "A shocked little squeak, then a long chuuu.", "dur": 1.92, "file": "voices/mouse-02-surprise.mp3"}, {"id": "mouse-03-happy", "title": "Happy Mouse Song", "cat": "Cute Electric Mouse", "lang": "Japanese", "transcript": "Pii-pii-pii, chuu chuu chuu!", "roman": "Nenu vaste, scene maaripotundi!", "translation": "“Happy cute electric mouse song”", "hint": "The happiest squeaky song ever sung.", "dur": 2.56, "file": "voices/mouse-03-happy.mp3"}, {"id": "telugu-01-mass-entry", "title": "Scene Maaripotundi!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "నేను వస్తే, సీన్ మారిపోతుంది!", "roman": "Nenu vaste, scene maaripotundi!", "translation": "“When I arrive, the whole scene changes!”", "hint": "Mass entry energy — the whole scene changes when you arrive.", "dur": 2.8, "file": "voices/telugu-01-mass-entry.mp3"}, {"id": "telugu-02-plan", "title": "Naa Plan Vinu!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "అరేయ్, నా ప్లాన్ విను, కన్ఫ్యూజ్ అవ్వకు!", "roman": "Arey, naa plan vinu, confuse avvaku!", "translation": "“Hey, listen to my plan, don't get confused!”", "hint": "Comedy plan explanation — don't get confused!", "dur": 2.96, "file": "voices/telugu-02-plan.mp3"}, {"id": "telugu-03-overaction", "title": "Entha Over Action?", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "ఏంటి రా, ఇంత ఓవర్ యాక్షన్?", "roman": "Enti raa, intha over action?", "translation": "“What is this, so much overacting?”", "hint": "Sassy reaction to maximum overacting.", "dur": 2.8, "file": "voices/telugu-03-overaction.mp3"}, {"id": "telugu-04-final-word", "title": "Naa Maate Final!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "నా మాటే ఫైనల్, అర్థమైందా?", "roman": "Naa maate final, arthamaindaa?", "translation": "“My word is final, understood?”", "hint": "Deep, final-word authority. Arthamaindaa?", "dur": 2.8, "file": "voices/telugu-04-final-word.mp3"}, {"id": "telugu-05-surprise", "title": "Ayyo! Oohinchaledu!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "అయ్యో, ఇది నేను ఊహించలేదు రా!", "roman": "Ayyo, idi nenu oohinchaledu raa!", "translation": "“Oh no, I never expected this!”", "hint": "Big shocked reaction — you never saw it coming.", "dur": 3.12, "file": "voices/telugu-05-surprise.mp3"}, {"id": "telugu-06-no-fear", "title": "Bhayapadanu!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "భయపడను, వెనక్కి తగ్గను!", "roman": "Bhayapadanu, venakki thagganu!", "translation": "“I will not fear, I will not step back!”", "hint": "No fear, no stepping back. Full mass courage.", "dur": 2.64, "file": "voices/telugu-06-no-fear.mp3"}, {"id": "telugu-07-biryani", "title": "Mundhu Biryani!", "cat": "Telugu Dialogues", "lang": "Telugu", "transcript": "ముందు బిర్యానీ, తర్వాత మిగతా పనులు!", "roman": "Mundu biryani, tarvaata migata panulu!", "translation": "“Biryani first, everything else later!”", "hint": "Biryani first, everything else later. Priorities!", "dur": 3.52, "file": "voices/telugu-07-biryani.mp3"}];
-const PLAYERS=[
+let PLAYERS=[
  {name:"YOU",shirt:"#e64545",hair:"#241611",x:18,total:0,bot:false},
  {name:"Maddy Bot",shirt:"#3a7bd5",hair:"#5a3a1a",x:38,total:0,bot:true,skill:.62},
  {name:"Tarun Bot",shirt:"#e64545",hair:"#111",x:62,total:0,bot:true,skill:.55},
  {name:"Music Bot",shirt:"#f5bd54",hair:"#7a2d3b",x:82,total:0,bot:true,skill:.7}];
+const SOLO_PLAYERS=JSON.parse(JSON.stringify(PLAYERS));
+let mode="solo",performerIdx=0,finishHandler=null;
 let round=0,used=new Set(),clip=null,phase="home",audio=new Audio(),recorder=null,stream=null,chunks=[],recStart=0,recTimer=null,analyser=null,levelRAF=null,lastBlob=null,roundScores={};
 const $=s=>document.querySelector(s),panel=$("#panel"),stage=$("#stage");
-function chars(){stage.innerHTML=PLAYERS.map((p,i)=>`<div class="char" id="char${i}" style="left:${p.x}%;--shirt:${p.shirt};--hair:${p.hair}"><div class="name">${p.name}</div><div class="bob" style="animation-delay:${i*.7}s"><div class="head"><div class="hair"></div><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div><div class="body"><div class="arm l"></div><div class="arm r"></div></div><div class="legs"><div class="leg"></div><div class="leg"></div></div></div></div>`).join("")}
-function cards(active=-1){$("#cards").innerHTML=PLAYERS.map((p,i)=>`<div class="card ${i===active?'active':''}"><small>${p.name}</small><b>${p.total} PTS</b></div>`).join("");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function seatX(i,n){return n<=1?50:14+72*(i/(n-1))}
+function chars(){stage.innerHTML=PLAYERS.map((p,i)=>`<div class="char" id="char${i}" style="left:${seatX(i,PLAYERS.length)}%;--shirt:${p.shirt};--hair:${p.hair}"><div class="name">${esc(p.name)}</div><div class="bob" style="animation-delay:${i*.7}s"><div class="head"><div class="hair"></div><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div><div class="body"><div class="arm l"></div><div class="arm r"></div></div><div class="legs"><div class="leg"></div><div class="leg"></div></div></div></div>`).join("")}
+function cards(active=-1){$("#cards").innerHTML=PLAYERS.map((p,i)=>`<div class="card ${i===active?'active':''}"><small>${esc(p.name)}</small><b>${p.total} PTS</b></div>`).join("");
  $("#roundBox").innerHTML=`ROUND ${Math.min(round+1,5)}/5<small>${phase.toUpperCase()}</small>`}
 function setPhase(p,active=-1){phase=p;cards(active)}
-function home(){round=0;used.clear();PLAYERS.forEach(p=>p.total=0);chars();setPhase("home");
- panel.innerHTML=`<h1>Hear it. Echo it. Closest voice wins.</h1><p>Solo vs 3 bots · 5 rounds · 35 ElevenLabs voices · mic needed</p>
- <div class="row"><button id="play">▶ Play Solo</button><button id="fs2" class="alt">⛶ Full screen</button></div>
- <p>Tip: rotate phone sideways for the full stage.</p>`;
- $("#play").onclick=startRound;$("#fs2").onclick=fullscreen}
+function home(){mode="solo";round=0;used.clear();PLAYERS=JSON.parse(JSON.stringify(SOLO_PLAYERS));chars();setPhase("home");
+ panel.innerHTML=`<h1>Hear it. Echo it. Closest voice wins.</h1><p>Multiplayer 4–8 players · 5 rounds · 35 ElevenLabs voices · mic needed</p>
+ <div class="row"><input id="pname" maxlength="14" placeholder="Your name" value="${esc(localStorage.getItem("mpName")||"")}"></div>
+ <div class="row"><button id="create" class="pink">🎤 Create room</button><input id="jcode" class="code" maxlength="6" placeholder="CODE"><button id="join">Join room</button></div>
+ <div class="row"><button id="play" class="alt">▶ Play Solo vs Bots</button><button id="fs2" class="alt">⛶ Full screen</button></div>
+ <p id="msg">Share the 6-letter code with friends. Rotate phone sideways for the full stage.</p>`;
+ $("#play").onclick=()=>{mode="solo";startRound()};$("#fs2").onclick=fullscreen;
+ $("#create").onclick=()=>mpCreate(nameVal());$("#join").onclick=()=>mpJoin(nameVal(),$("#jcode").value);
+ $("#jcode").onkeydown=e=>{if(e.key==="Enter")$("#join").click()}}
+function nameVal(){const n=($("#pname")?.value||"").trim().slice(0,14)||"Player";localStorage.setItem("mpName",n);return n}
 function pick(){let pool=CLIPS.filter(c=>!used.has(c.id));clip=pool[Math.floor(Math.random()*pool.length)];used.add(clip.id)}
-function startRound(){pick();roundScores={};chars();setPhase("listen");
+function startRound(){performerIdx=0;finishHandler=null;pick();roundScores={};chars();setPhase("listen");
  panel.innerHTML=`<h2>${clip.title}</h2><p>${clip.cat} · ${clip.lang} · listen carefully</p>
  <div id="transcript">${clip.transcript}</div>${clip.roman?`<div id="roman">${clip.roman}</div>`:""}
  ${clip.translation?`<p>${clip.translation}</p>`:""}<p>${clip.hint||""}</p>
  <div class="row"><button id="listen">▶ Play voice</button><button id="ready" class="pink">🎤 I'm ready — record</button></div><p id="msg"></p>`;
  $("#listen").onclick=playClip;$("#ready").onclick=countdown;playClip()}
 function playClip(){audio.pause();audio=new Audio(clip.file);audio.play().catch(()=>{let m=$("#msg");if(m)m.textContent="Tap Play voice to hear it."});
- const c=$("#char1");c.classList.add("speaking");audio.onended=()=>c.classList.remove("speaking")}
-async function countdown(){audio.pause();setPhase("countdown",0);let n=3;
+ const c=$("#char"+Math.min(1,PLAYERS.length-1));if(c){c.classList.add("speaking");audio.onended=()=>c.classList.remove("speaking")}}
+async function countdown(){audio.pause();setPhase("countdown",performerIdx);let n=3;
  panel.innerHTML=`<h2>Everyone at once — one shot only!</h2><div id="bigScore">${n}</div><p>Get ready to mimic: <b>${clip.title}</b></p>`;
  const iv=setInterval(()=>{n--;if(n>0)$("#bigScore").textContent=n;else{clearInterval(iv);record()}},750)}
-async function record(){setPhase("recording",0);
- panel.innerHTML=`<h2>🎤 Your turn — mimic it!</h2><div id="transcript">${clip.transcript}</div>${clip.roman?`<div id="roman">${clip.roman}</div>`:""}
+async function record(){setPhase("recording",performerIdx);
+ panel.innerHTML=`<h2>🎤 ${esc(PLAYERS[performerIdx]?.name||"Your")} turn — mimic it!</h2><div id="transcript">${clip.transcript}</div>${clip.roman?`<div id="roman">${clip.roman}</div>`:""}
  <div id="wave">${"<i></i>".repeat(24)}</div><div id="timer">8.0</div>
  <div class="row"><button id="stop" class="pink">■ Done</button></div><p id="msg"></p>`;
  try{
@@ -124,7 +135,7 @@ async function record(){setPhase("recording",0);
  chunks=[];recorder=new MediaRecorder(stream);
  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  recorder.onstop=finishRecord;recorder.start();recStart=performance.now();
- $("#char0").classList.add("performing","speaking");$("#char0").style.left="44%";$("#mic").classList.add("live");
+ const pc=$("#char"+performerIdx);pc.classList.add("performing","speaking");pc.style.left="44%";$("#mic").classList.add("live");
  const ctx=new (window.AudioContext||window.webkitAudioContext)();analyser=ctx.createAnalyser();analyser.fftSize=256;
  ctx.createMediaStreamSource(stream).connect(analyser);drawLevel();
  $("#stop").onclick=stopRecord;
@@ -133,17 +144,18 @@ function drawLevel(){const data=new Uint8Array(analyser.frequencyBinCount),bars=
  const tick=()=>{if(!analyser)return;analyser.getByteFrequencyData(data);
   let sum=0;data.forEach(v=>sum+=v);let lvl=sum/data.length/255;
   bars.forEach((b,i)=>{b.style.height=(5+Math.abs(Math.sin(i*1.7+performance.now()/90))*lvl*90)+"px"});
-  $("#char0").style.setProperty("--mouth",(5+lvl*46)+"px");levelRAF=requestAnimationFrame(tick)};tick()}
+  const pc=$("#char"+performerIdx);if(pc)pc.style.setProperty("--mouth",(5+lvl*46)+"px");levelRAF=requestAnimationFrame(tick)};tick()}
 function stopRecord(){if(recorder&&recorder.state!=="inactive")recorder.stop()}
 function micError(){setPhase("mic blocked");
  panel.innerHTML=`<h2>Microphone blocked</h2><p class="err">Chrome needs mic permission to score you. Allow it in the address-bar site settings, then try again.</p>
  <div class="row"><button id="retry">Try again</button><button id="skip" class="alt">Skip round (0)</button></div>`;
- $("#retry").onclick=countdown;$("#skip").onclick=()=>reveal({total:0,parts:null,note:"Skipped — no recording."})}
+ $("#retry").onclick=countdown;$("#skip").onclick=()=>{if(finishHandler)finishHandler(null);else reveal({total:0,parts:null,note:"Skipped — no recording."})}}
 async function finishRecord(){clearInterval(recTimer);cancelAnimationFrame(levelRAF);analyser=null;
  stream&&stream.getTracks().forEach(t=>t.stop());
- $("#char0").classList.remove("speaking");$("#mic").classList.remove("live");
+ const pc=$("#char"+performerIdx);if(pc)pc.classList.remove("speaking");$("#mic").classList.remove("live");
  lastBlob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
- setPhase("analyzing",0);panel.innerHTML=`<h2>Analyzing your voice…</h2><p>Comparing timing, pitch and delivery with the original.</p>`;
+ setPhase("analyzing",performerIdx);panel.innerHTML=`<h2>Analyzing your voice…</h2><p>Comparing timing, pitch and delivery with the original.</p>`;
+ if(finishHandler){const h=finishHandler;finishHandler=null;await h(lastBlob);return}
  try{const score=await scoreRecording(lastBlob);reveal(score)}
  catch(e){reveal({total:0,parts:null,note:"Could not analyze that recording — try closer to the mic."})}}
 /* ---- local approximate scoring: envelope + pitch contour ---- */
@@ -184,7 +196,7 @@ async function scoreRecording(blob){const[refAb,myAb]=await Promise.all([decode(
  const total=Object.values(parts).reduce((s,v)=>s+v,0);
  return{total,parts,note:"Local approx score (timing/pitch/delivery shape) — full server scoring is in the Muse multiplayer game."}}
 function botScore(p){return Math.round(30+p.skill*45+Math.random()*22)}
-function reveal(score){setPhase("reveal",0);roundScores[0]=score.total;PLAYERS[0].total+=score.total;
+function reveal(score){setPhase("reveal",performerIdx);roundScores[0]=score.total;PLAYERS[0].total+=score.total;
  PLAYERS.forEach((p,i)=>{if(p.bot){roundScores[i]=botScore(p);p.total+=roundScores[i]}});cards(0);
  [1,2,3].forEach(i=>$("#char"+i).classList.add("speaking"));
  setTimeout(()=>[1,2,3].forEach(i=>$("#char"+i).classList.remove("speaking")),1600);
@@ -207,14 +219,136 @@ function finale(){setPhase("finale");const ranked=[...PLAYERS].map((p,i)=>({...p
  for(let i=0;i<70;i++){const c=document.createElement("div");c.className="confetti";
   c.style.left=Math.random()*100+"vw";c.style.background=["#ff718a","#f5bd54","#55b873","#6fa8d8"][i%4];
   c.style.animationDelay=(Math.random()*.8)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}
- panel.innerHTML=`<h1>🏆 ${win.name} wins!</h1>
+ panel.innerHTML=`<h1>🏆 ${esc(win.name)} wins!</h1>
  <table><tr><th>#</th><th>Player</th><th>Points</th></tr>
- ${ranked.map((p,i)=>`<tr><td>${i+1}</td><td>${p.name}</td><td><b>${p.total}</b></td></tr>`).join("")}</table>
+ ${ranked.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.name)}</td><td><b>${p.total}</b></td></tr>`).join("")}</table>
  <div class="row"><button id="again">▶ Play again</button></div>`;
- $("#again").onclick=home}
+ $("#again").onclick=()=>{if(mode==="mp")mpLeave();home()}}
 function fullscreen(){const el=document.documentElement;
  if(document.fullscreenElement)document.exitFullscreen();
  else if(el.requestFullscreen)el.requestFullscreen().then(()=>{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}).catch(()=>{})}
 $("#fsBtn").onclick=fullscreen;
+/* ================= MULTIPLAYER (PeerJS, host-authoritative) ================= */
+const SHIRTS=["#e64545","#3a7bd5","#f5bd54","#55b873","#9b59d0","#ff8c42","#2ec4b6","#ff5d8f"];
+const HAIRS=["#241611","#5a3a1a","#111111","#7a2d3b","#3a2a6b","#6b3a1a","#222222","#8a4d22"];
+let peer=null,myId=null,isHost=false,roomCode="",conns=new Map(),hostConn=null;
+let mp={players:[],phase:"lobby",round:0,clipId:null,turn:0,used:[],lastReveal:null};
+let mpTimers=[];
+const mpClearTimers=()=>{mpTimers.forEach(clearTimeout);mpTimers=[]};
+const later=(fn,ms)=>mpTimers.push(setTimeout(fn,ms));
+function peerReady(){return typeof Peer!=="undefined"}
+function peerBlocked(){panel.innerHTML=`<h2>Multiplayer unavailable</h2><p class="err">PeerJS could not load (network/ad-blocker may block unpkg.com). Check connection and reload — or play solo.</p><div class="row"><button id="solo2">▶ Play Solo</button><button id="back" class="alt">Back</button></div>`;
+ $("#solo2").onclick=()=>{mode="solo";PLAYERS=JSON.parse(JSON.stringify(SOLO_PLAYERS));startRound()};$("#back").onclick=home}
+function mpError(msg){const m=$("#msg");if(m){m.textContent=msg;m.classList.add("err")}else panel.innerHTML=`<h2>Room problem</h2><p class="err">${esc(msg)}</p><div class="row"><button id="back">Back home</button></div>`,$("#back").onclick=()=>{mpLeave();home()}}
+function mkPlayer(id,name,bot=false){const i=mp.players.length;return{id,name:String(name||"Player").slice(0,14),bot,ready:bot,total:0,skill:.5+Math.random()*.35,shirt:SHIRTS[i%8],hair:HAIRS[i%8],x:50}}
+function syncStage(active=-1){PLAYERS=mp.players;chars();setPhase(mp.phase,active);
+ $("#roundBox").innerHTML=`ROUND ${Math.min(mp.round+1,5)}/5<small>${esc(roomCode)} · ${mp.phase.toUpperCase()}</small>`}
+function publicState(){return{players:mp.players,phase:mp.phase,round:mp.round,clipId:mp.clipId,turn:mp.turn,used:mp.used,lastReveal:mp.lastReveal}}
+function broadcast(msg){conns.forEach(c=>{try{c.send(msg)}catch(e){}})}
+function broadcastState(){broadcast({t:"state",state:publicState()});mpRender()}
+function sendHost(msg){if(isHost)hostHandle(myId,msg);else if(hostConn&&hostConn.open)hostConn.send(msg)}
+function mpLeave(){mpClearTimers();try{conns.forEach(c=>c.close())}catch(e){}conns.clear();hostConn=null;
+ try{peer&&peer.destroy()}catch(e){}peer=null;myId=null;isHost=false;roomCode="";finishHandler=null}
+function genCode(){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+function mpCreate(name){if(!peerReady())return peerBlocked();mpLeave();mode="mp";isHost=true;roomCode=genCode();
+ mp={players:[],phase:"lobby",round:0,clipId:null,turn:0,used:[],lastReveal:null};
+ panel.innerHTML=`<h2>Creating room…</h2><p>Connecting to PeerJS cloud.</p>`;
+ peer=new Peer("mimicparty-"+roomCode);
+ peer.on("open",id=>{myId=id;mp.players=[mkPlayer(id,name)];mp.players[0].ready=true;broadcastState()});
+ peer.on("connection",conn=>{conn.on("open",()=>{conns.set(conn.peer,conn)});
+  conn.on("data",d=>hostHandle(conn.peer,d));
+  conn.on("close",()=>hostDrop(conn.peer));conn.on("error",()=>hostDrop(conn.peer))});
+ peer.on("error",e=>{if(e.type==="unavailable-id"){mpCreate(name)}else mpError("PeerJS error: "+e.type+". Try again or play solo.")})}
+function mpJoin(name,code){code=String(code||"").trim().toUpperCase();if(code.length!==6)return mpError("Enter the 6-letter room code.");
+ if(!peerReady())return peerBlocked();mpLeave();mode="mp";isHost=false;roomCode=code;
+ panel.innerHTML=`<h2>Joining room ${esc(code)}…</h2><p>Connecting to host.</p>`;
+ peer=new Peer();
+ peer.on("open",id=>{myId=id;hostConn=peer.connect("mimicparty-"+code,{reliable:true});
+  hostConn.on("open",()=>hostConn.send({t:"join",name}));
+  hostConn.on("data",guestHandle);
+  hostConn.on("close",()=>{if(mode==="mp")mpError("Host disconnected — room closed.")});
+  hostConn.on("error",()=>mpError("Could not connect to that room."))});
+ peer.on("error",e=>mpError(e.type==="peer-unavailable"?"Room not found — check the code and that host is waiting in lobby.":"PeerJS error: "+e.type))}
+function guestHandle(d){if(!d)return;
+ if(d.t==="state"){mp=d.state;clip=CLIPS.find(c=>c.id===mp.clipId)||clip;mpRender()}
+ else if(d.t==="reject"){mpError(d.msg);mpLeave()}}
+function hostHandle(from,d){if(!isHost||!d)return;
+ if(d.t==="join"){if(mp.phase!=="lobby")return conns.get(from)?.send({t:"reject",msg:"Game already started."});
+  if(mp.players.length>=8)return conns.get(from)?.send({t:"reject",msg:"Room full (8 players)."});
+  if(!mp.players.find(p=>p.id===from))mp.players.push(mkPlayer(from,d.name));
+  broadcastState()}
+ else if(d.t==="ready"){const p=mp.players.find(p=>p.id===from);if(p&&mp.phase==="lobby"){p.ready=!!d.ready;broadcastState()}}
+ else if(d.t==="take"){hostAcceptTake(from,d)}}
+function hostDrop(id){if(!isHost)return;conns.delete(id);const i=mp.players.findIndex(p=>p.id===id);if(i<0)return;
+ const wasTurn=mp.phase==="perform"&&mp.turn===i;mp.players.splice(i,1);
+ if(mp.turn>i)mp.turn--;broadcastState();
+ if(wasTurn)later(()=>hostNextTurn(),600)}
+/* ---- host flow ---- */
+function hostAddBot(){if(mp.players.length>=8)return;const names=["Maddy Bot","Tarun Bot","Music Bot","Echo Bot","Beat Bot","Squeak Bot","Mass Bot"];
+ mp.players.push(mkPlayer("bot-"+Date.now()+"-"+mp.players.length,names[mp.players.length%names.length],true));broadcastState()}
+function hostRemoveBot(){const i=mp.players.map((p,j)=>p.bot?j:-1).filter(j=>j>=0).pop();if(i!==undefined){mp.players.splice(i,1);broadcastState()}}
+function hostStart(){if(mp.players.length<4)return mpError("Need 4 players — add bots to fill.");
+ if(!mp.players.every(p=>p.ready))return mpError("Everyone must tap Ready first.");
+ mp.players.forEach(p=>p.total=0);mp.round=0;mp.used=[];hostRound()}
+function hostRound(){const pool=CLIPS.filter(c=>!mp.used.includes(c.id));const c=pool[Math.floor(Math.random()*pool.length)];
+ mp.clipId=c.id;mp.used.push(c.id);mp.turn=0;mp.phase="listen";mp.lastReveal=null;broadcastState()}
+function hostBeginTurns(){mp.phase="countdown";mp.turn=0;broadcastState();
+ later(()=>hostPerform(),3200)}
+function hostPerform(){const p=mp.players[mp.turn];if(!p)return hostRoundEnd();
+ mp.phase="perform";broadcastState();
+ if(p.bot)later(()=>hostAcceptTake(p.id,{t:"take",score:{total:botScore(p),parts:null,note:"Bot performance."},audio:null}),2600);
+ else later(()=>{if(mp.phase==="perform"&&mp.players[mp.turn]?.id===p.id)hostAcceptTake(p.id,{t:"take",score:{total:0,parts:null,note:"No recording received in time."},audio:null})},22000)}
+function hostAcceptTake(from,d){if(mp.phase!=="perform")return;const p=mp.players[mp.turn];if(!p||p.id!==from)return;
+ const total=Math.max(0,Math.min(100,Math.round(d.score?.total||0)));p.total+=total;
+ mp.phase="reveal";mp.lastReveal={playerId:p.id,name:p.name,total,parts:d.score?.parts||null,note:d.score?.note||"",audio:d.audio||null,round:mp.round};
+ broadcastState()}
+function hostNextTurn(){mp.turn++;mp.lastReveal=null;
+ if(mp.turn>=mp.players.length)hostRoundEnd();
+ else{mp.phase="countdown";broadcastState();later(()=>hostPerform(),3200)}}
+function hostRoundEnd(){if(mp.round>=4){mp.phase="finale";broadcastState()}
+ else{mp.round++;hostRound()}}
+/* ---- rendering (all clients) ---- */
+function mpRender(){if(mode!=="mp")return;mpClearTimers();
+ clip=CLIPS.find(c=>c.id===mp.clipId)||clip;
+ const me=mp.players.find(p=>p.id===myId),turnP=mp.players[mp.turn];
+ performerIdx=Math.max(0,mp.turn);syncStage(["countdown","perform","reveal"].includes(mp.phase)?mp.turn:-1);
+ if(mp.phase==="lobby"){const allReady=mp.players.every(p=>p.ready);
+  panel.innerHTML=`<h2>${isHost?"Room code":"Joined room"}</h2><div class="codeBig">${esc(roomCode)}</div>
+  <p>${mp.players.length}/8 players · need 4 to start (bots can fill)</p>
+  <p>${mp.players.map(p=>`${esc(p.name)}${p.id===myId?" (you)":""} <span class="${p.ready?"ready":"wait"}">${p.ready?"✓ READY":"… waiting"}</span>`).join(" · ")}</p>
+  <div class="row"><button id="rdy" class="${me?.ready?"alt":"pink"}">${me?.ready?"✓ Ready":"Tap Ready"}</button>
+  ${isHost?`<button id="addbot" class="alt">+ Bot</button><button id="delbot" class="alt">− Bot</button><button id="start" ${mp.players.length<4||!allReady?"disabled":""}>▶ Start game</button>`:"<p>Waiting for host to start…</p>"}
+  <button id="leave" class="alt">Leave</button></div><p id="msg"></p>`;
+  $("#rdy").onclick=()=>sendHost({t:"ready",ready:!me.ready});
+  $("#leave").onclick=()=>{mpLeave();home()};
+  if(isHost){$("#addbot").onclick=hostAddBot;$("#delbot").onclick=hostRemoveBot;$("#start").onclick=hostStart}}
+ else if(mp.phase==="listen"&&clip){panel.innerHTML=`<h2>${esc(clip.title)}</h2><p>${esc(clip.cat)} · ${esc(clip.lang)} · everyone listen</p>
+  <div id="transcript">${esc(clip.transcript)}</div>${clip.roman?`<div id="roman">${esc(clip.roman)}</div>`:""}
+  ${clip.translation?`<p>${esc(clip.translation)}</p>`:""}<p>${esc(clip.hint||"")}</p>
+  <div class="row"><button id="listen">▶ Play voice</button>
+  ${isHost?`<button id="begin" class="pink">🎤 Start turns</button>`:"<p>Host starts turns when everyone heard it.</p>"}</div><p id="msg"></p>`;
+  $("#listen").onclick=playClip;if(isHost)$("#begin").onclick=hostBeginTurns;playClip()}
+ else if(mp.phase==="countdown"){let n=3;panel.innerHTML=`<h2>${esc(turnP?.name||"")} — get ready!</h2><div id="bigScore">3</div><p>One shot only · ${esc(clip?.title||"")}</p>`;
+  const iv=setInterval(()=>{n--;const el=$("#bigScore");if(!el||mp.phase!=="countdown")return clearInterval(iv);if(n>0)el.textContent=n;else clearInterval(iv)},1000);mpTimers.push(iv)}
+ else if(mp.phase==="perform"){const pc=$("#char"+mp.turn);if(pc){pc.classList.add("performing");pc.style.left="44%"}
+  if(turnP&&turnP.id===myId){finishHandler=mpSubmitTake;countdownRecord()}
+  else panel.innerHTML=`<h2>🎤 ${esc(turnP?.name||"")} is performing…</h2><div id="transcript">${esc(clip?.transcript||"")}</div><p>Listen — score reveal next.</p>`}
+ else if(mp.phase==="reveal"&&mp.lastReveal){const r=mp.lastReveal,pc=$("#char"+mp.turn);if(pc){pc.classList.add("performing","speaking");pc.style.left="44%"}
+  const p=r.parts;panel.innerHTML=`<p style="letter-spacing:.25em;font-weight:900">${esc(r.name)} · VOICE MATCH ACCURACY</p><div id="bigScore">0/100</div>
+  ${p?`<div class="breakdown"><div>Content<b>${p.content}/25</b></div><div>Pronunciation<b>${p.pron}/25</b></div><div>Timing<b>${p.timing}/15</b></div><div>Pitch<b>${p.pitch}/15</b></div><div>Delivery<b>${p.delivery}/10</b></div><div>Similarity<b>${p.similar}/10</b></div></div>`:""}
+  <p>${esc(r.note||"")}</p><div class="row">${r.audio?`<button id="take" class="alt">▶ Their take</button>`:""}<button id="orig" class="alt">▶ Original</button>
+  ${isHost?`<button id="next" class="pink">${mp.turn>=mp.players.length-1?(mp.round>=4?"Final results":"Next round"):"Next player"}</button>`:"<p>Waiting for host…</p>"}</div>`;
+  let shown=0;const iv=setInterval(()=>{shown+=Math.ceil(r.total/24)||1;if(shown>=r.total){shown=r.total;clearInterval(iv)}const el=$("#bigScore");if(el)el.textContent=shown+"/100"},45);mpTimers.push(iv);
+  if(r.audio){const playTake=()=>{audio.pause();audio=new Audio(r.audio);audio.play().catch(()=>{})};$("#take").onclick=playTake;playTake()}
+  $("#orig").onclick=playClip;if(isHost)$("#next").onclick=hostNextTurn}
+ else if(mp.phase==="finale"){PLAYERS=mp.players;finale()}}
+async function countdownRecord(){/* brief get-ready then record (host already counted down) */
+ panel.innerHTML=`<h2>🎤 Your turn!</h2><div id="bigScore">🎤</div>`;await new Promise(r=>setTimeout(r,500));record()}
+async function mpSubmitTake(blob){let score={total:0,parts:null,note:"Skipped — no recording."},dataUrl=null;
+ if(blob){try{score=await scoreRecording(blob)}catch(e){score={total:0,parts:null,note:"Could not analyze that recording."}}
+  if(blob.size<900000)dataUrl=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res(null);fr.readAsDataURL(blob)})}
+ panel.innerHTML=`<h2>Score sent ✓</h2><p>Waiting for reveal…</p>`;
+ sendHost({t:"take",score,audio:dataUrl})}
+
 home();
 </script></body></html>
