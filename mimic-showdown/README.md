@@ -20,6 +20,6 @@ The Worker entry is `dist/server/index.js`; it needs a D1 database binding named
 
 The site serves its own frontend and room API; the existing GitHub Pages origin can use the same room API via an origin-specific CORS policy. The GitHub frontend hosts the game and audio assets there, so the owner can retain the existing Pages link without a second multiplayer database. Room seat keys authenticate room actions. Rooms expire after around 15 minutes without contact; current takes are dropped after the round. A microphone is required for recording and play.
 
-The lounge has a shared 3D character and stage, with a lightweight animated fallback for browsers without WebGL. Score effects and interface sound effects are separate from the voice challenges.
+The Retro TV Studio stage has cobalt and tangerine set panels, a lit marquee, vintage TV, terrazzo floor, speakers and the shared animated 3D character rig. Both landscape and portrait compatibility backgrounds have matching retro décor for browsers without WebGL. Score effects and interface sound effects are separate from the voice challenges.
 
 Recording timing: the audio thread is armed during the cue or demo; countdown and GO follow the shared round clock without waiting for a network poll. A short volatile microphone buffer recovers delayed arm messages, and bounded device-latency compensation preserves the scored clip's exact length. No extra audio is saved or uploaded.

@@ -739,3 +739,62 @@ body:has(#home:not([hidden])) main{max-width:1580px}
   #game header #leave {height:29px;min-height:29px;width:40px;padding:3px;}
   #leave svg {width:21px;height:21px}
 }
+
+/* Retro TV Studio: warm marquee gold, saturated cobalt, tangerine and cream.
+   The round, scoring, recording and wheel UI structures remain unchanged. */
+:root {--studio-deep:#0b214b;--studio-panel:#173c82;--studio-blue:#255caf;--studio-gold:#ffbd4a;--studio-orange:#ff8424;--studio-cream:#fff2d5;}
+body:has(#game:not([hidden])),body:has(#home:not([hidden])){
+  background:radial-gradient(ellipse at 50% 8%,#295fb1 0%,#13336d 52%,#0b204b 100%);
+  --ink:#132945;--panel:#173c82;--text:#fff4de;--mint:#ffc857;--warm:#ffb747;--dim:#d2e2f6;
+}
+#home.entrance{background:#132e61e8;border-color:#ffb85b91;box-shadow:0 12px 80px #06122f99,0 4px 0 #f3a13d70}
+.menu-hero{background:#184da4}
+.menu-hero:after{background:linear-gradient(180deg,#08193596,transparent 25%,transparent 61%,#081b42e8);box-shadow:inset 0 0 50px #0c215b3d}
+.brand-kicker,.hero-bottom strong{color:#fff0ba}
+.live-pill{background:#13346bec;color:#ffdc91;border-color:#ffc25b90}
+.hero-bottom{text-shadow:0 3px 10px #08152d}
+.hero-bottom span,.menu-heading p{color:#dce8ff}
+.menu-heading small{color:#ffc570}
+.menu-heading h2{color:#fff2d5}
+.mode-button{background:linear-gradient(145deg,#285eaf,#173977);border-color:#82a8d288;color:#fff0d0;box-shadow:0 5px 0 #081d47}
+.mode-button.featured{background:linear-gradient(145deg,#ffde79,#ffa52e);border-color:#ffe5a9;color:#13264b;box-shadow:0 5px 0 #bd5b1c,0 7px 20px #ffb93033}
+.mode-button .mode-icon{background:#112b5f;color:#ffd27c;text-shadow:none}
+.mode-button.featured .mode-icon{background:#d7641d;color:#fff5cf}
+#home #form{background:#183971e0;border-color:#e5a95088}
+#back-menu,#host-config,.help-panel{background:#102c60;border-color:#577bb0aa;color:#ffdf99}
+#home input,#home select{background:#0d2857;border-color:#6387bbaa;color:#fff2d5}
+#home .enter-game{background:linear-gradient(145deg,#ffe08a,#ffa72e);color:#13294b}
+#setup-summary,#home #mode-description,.help-panel li,#home #hosting,.menu-footer{color:#c2d7f5}
+.menu-footer{border-color:#6b94cd54}
+#game header{background:#102e65ec;border-color:#e6a951ad;box-shadow:0 3px 0 #0a2352}
+#game header #tag,#game header strong{color:#ffe3a2}
+#phase-hud{color:#ffd18a}
+.headbrand{color:#fff1c9}
+#game header button,#game footer button:not(.primary){background:#2855a1;border-color:#ffc16e;color:#fff2d5}
+#game footer .primary{background:linear-gradient(160deg,#ffdf7b,#ffae36);color:#10284e;box-shadow:0 3px 0 #b85b20}
+#roster .seat{border-color:#ffcd74;background:#fff0d5;color:#18345e;box-shadow:0 4px 0 #b96829,0 6px 14px #0b204f80}
+#roster .seat span:not(.portrait):not(.speaking){background:#ffc761;color:#18345e}
+#field{background:#184da4;border-color:#fdb95b96}
+#lounge,.lounge-fallback{background-color:#184da4}
+#field small{background:#123464ed;color:#ffe7bb}
+#field h2{background:#102b61e8;color:#fff0d0}
+#lobby-packs,#lobby-players{background:#102b5dee;border-color:#ffc36c91;box-shadow:0 5px 15px #081b4879}
+#lobby-packs small,#lobby-players small{color:#ffcf84}
+#lobby-pack,#lobby-packs button,#visibility{background:#2e5ca4;border-color:#f6b56799;color:#fff2d5}
+#lobby-code{color:#ffdd9d}
+#lobby-list{color:#ffefce}
+#game #field #hint{background:#102b60f5;color:#fff3d9;border-color:#ffc65d;box-shadow:0 4px 0 #bb691f,0 6px 20px #071b4b85}
+#game .track{background:#20467f}
+#game[data-phase="take"] #field #hint{border-color:#ff759f}
+#game[data-phase="take"] #field small{background:#9c1736;color:#fff1e7}
+#record-meter>div{background:#20417a}
+#target-panel,#ratings,#standings{background:#123572f5;border-color:#f2b95d;color:#fff0d2;box-shadow:0 6px 20px #081c45bb}
+#targets button,#ratings button,#rating-list>div,#standings>div{background:#295ca5;border-color:#f3be76;color:#fff0d2}
+#standings>div:first-child{background:#a85a21;color:#fff0b5}
+#select-icons span{background:#2464b9;border-color:#ffd072;box-shadow:0 4px 0 #ab591e;color:#fff0d0}
+#performer-name{background:#133468ed;color:#fff0cf}
+aside#alert{background:#15366f;border:1px solid #f9ba65;color:#ffefd3}
+@media(max-width:600px) and (orientation:portrait){
+  #game .lounge-fallback{background-image:url("./lounge-mobile.svg");background-size:cover;background-position:center}
+}
+#game[data-phase="take"] #record-meter{background:#102b60f4;color:#fff1d5;border:1px solid #7295c3;border-radius:9px;padding:4px 8px;text-shadow:none}

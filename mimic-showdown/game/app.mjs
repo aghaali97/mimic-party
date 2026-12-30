@@ -185,11 +185,11 @@ function updateChat(){
   button.title="Toggle live room voice chat (does not affect recorded challenge)";
 }
 $("voice-chat").onclick=()=>{chat?.toggle();updateChat();};
-const modeLabels={practice:["Solo practice","Enter lounge","Your recordings stay on this device in solo practice."],create:["Create room","Create & enter lounge","Choose your pack and invite friends with a room code."],join:["Join room","Join & enter lounge","The host chooses rounds and voices. Enter their room code."]};
+const modeLabels={practice:["Solo practice","Enter studio","Your recordings stay on this device in solo practice."],create:["Create room","Create & enter studio","Choose your pack and invite friends with a room code."],join:["Join room","Join & enter studio","The host chooses rounds and voices. Enter their room code."]};
 function configureMenu(mode){
  const labels=modeLabels[mode];if(!labels)return;
  $("mode-select").hidden=true;$("form").hidden=false;
- $("menu-intro").textContent="Get ready for the lounge.";
+ $("menu-intro").textContent="Get ready for the studio.";
  $("setup-title").textContent=labels[0];$("enter-game").textContent=labels[1];$("enter-game").value=mode;
  $("mode-description").textContent=labels[2];
  $("join-field").hidden=mode!=="join";$("code").required=mode==="join";$("host-config").hidden=mode==="join";$("host-config").open=false;
