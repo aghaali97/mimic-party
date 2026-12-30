@@ -16,7 +16,8 @@ for path in sorted(Path("voices").glob("*/manifest.json")):
         pcm.extend([0]*(ms*16-len(pcm)))
         rms=[round(math.sqrt(sum(x*x for x in pcm[i:i+320])/320)/32768,6) for i in range(0,len(pcm),320)]
         assert max(rms)>.012
-        clips.append(dict(id=c["id"],folder=file.parent.name,pack=manifest["pack"],category=c["category"],title=file.stem.split('-'+next(x for x in file.stem.split('-') if x.isdigit())+'-')[1].replace('-',' ').title(),language=c["language"],line=c.get("romanization") or c["transcript"],voice=c["voice"].split(' - ')[0].split(' – ')[0],sha=c["sha256"],ms=ms,rms=rms))
-assert len(clips)==len(set(c["id"] for c in clips))==len(list(Path("voices").glob("*/*.mp3")))==40
+        clips.append(dict(id=c["id"],folder=file.parent.name,pack=manifest["pack"],category=c["category"],title=c.get("title") or file.stem.split('-'+next(x for x in file.stem.split('-') if x.isdigit())+'-')[1].replace('-',' ').title(),language=c["language"],line=c.get("romanization") or c["transcript"],voice=c["voice"].split(' - ')[0].split(' – ')[0],sha=c["sha256"],ms=ms,rms=rms))
+assert len(clips)==len(set(c["id"] for c in clips))==len(list(Path("voices").glob("*/*.mp3")))
+assert len(clips)>=40
 Path('game/catalog.mjs').write_text('export const clips = '+json.dumps(clips,ensure_ascii=False,separators=(',',':'))+';\n')
 subprocess.run(["node", "scripts/pitch-catalog.mjs"], check=True)

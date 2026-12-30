@@ -143,7 +143,7 @@ test("Five seats, one-shot concurrency, private replay, finals and cleanup", asy
   t.mock.timers.tick(900001);
   await call("state", idle, {}, 401);
 });
-test("Each published MP3 matches the catalog and both source manifests", async () => {
+test("Each published MP3 matches the catalog and all source manifests", async () => {
   const { clips } = await import("../game/catalog.mjs");
   const { createHash } = await import("node:crypto");
   const unique = new Set();
@@ -165,7 +165,7 @@ test("Each published MP3 matches the catalog and both source manifests", async (
     assert.equal(digest, ref.sha256);
     unique.add(digest);
   }
-  assert.equal(unique.size, 40);
+  assert.equal(unique.size, 52);
 });
 test("GitHub Pages may use the existing live room service; other origins may not",async()=>{
  const env=database(),site="https://game.invalid/room-api/",origin="https://aghaali97.github.io";

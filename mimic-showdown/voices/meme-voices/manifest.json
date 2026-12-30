@@ -1,0 +1,39 @@
+{
+  "pack": "Meme Voice Effects",
+  "clips": [
+    {
+      "id": "meme-voices-01-faaah",
+      "file": "meme-voices-01-faaah.mp3",
+      "title": "FAAAH",
+      "category": "reactions",
+      "language": "en",
+      "voice": "Taileons",
+      "transcript": "FAAAH!",
+      "difficulty": "medium",
+      "enabled": true,
+      "bytes": 47784,
+      "sha256": "c8b03ff0adacaf75b504b46e505f70af70a76d234cedaeb80eef9ee7ef6d909a",
+      "durationSec": 1.959,
+      "sourceType": "user-linked-spoken-meme",
+      "sourceUrl": "https://www.myinstants.com/en/instant/faaah-63455/",
+      "licenseStatus": "third-party recording; attribution does not imply a commercial license"
+    },
+    {
+      "id": "meme-voices-02-iss-sajjan",
+      "file": "meme-voices-02-iss-sajjan.mp3",
+      "title": "Iss Sajjan Ko Kya Takleef Hai Bhai",
+      "category": "reactions",
+      "language": "hi",
+      "voice": "Hindi dialogue",
+      "transcript": "इस सज्जन को क्या तकलीफ़ है भाई?",
+      "difficulty": "medium",
+      "enabled": true,
+      "bytes": 81066,
+      "sha256": "00b3cbb0723f170216988a59fe74fee5c6f8ecf64c7c15e76f5f1805349b6291",
+      "durationSec": 3.048,
+      "sourceType": "user-linked-spoken-meme",
+      "sourceUrl": "https://www.myinstants.com/en/instant/iss-sajjan-ko-kya-takleef-hai-bhai-9548/",
+      "licenseStatus": "third-party recording; attribution does not imply a commercial license"
+    }
+  ]
+}

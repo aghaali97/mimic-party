@@ -40,9 +40,9 @@ for (const folder of new Set(clips.map((c) => c.folder))) {
   const pool = poolFor(folder),
     group = document.createElement("optgroup");
   group.label = pool[0].pack;
-  const prefix = folder === "extra-pack" ? "Extra" : "Pop Culture";
+  const prefix = ({"extra-pack":"Extra","elevenlabs-pack":"Pop Culture","telugu-mass":"Telugu Mass · elevenlabs.io","anime-domains":"JJK Domains · elevenlabs.io","meme-voices":"Meme Voices"})[folder] || pool[0].pack;
   group.append(new Option(prefix + " · All (" + pool.length + ")", folder));
-  for (const cat of new Set(pool.map((c) => c.category))) {
+  for (const cat of (new Set(pool.map((c) => c.category)).size > 1 ? new Set(pool.map((c) => c.category)) : [])) {
     const key = folder + "/" + cat;
     group.append(
       new Option(

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import {
   current,
   clips,
+  poolFor,
   deal,
   byId,
   player,
@@ -92,7 +93,7 @@ test("validation and idempotent retry", () => {
   assert.throws(() => submit(r, "0", 1, 1, prompt(2), 12001));
 });
 test("all references self-match, quiet and missing differ", () => {
-  assert.equal(clips.length, 40);
+  assert.equal(clips.length, 52);
   for (const c of clips) {
     assert.equal(grade(c, sample(c.id)).value, 100, c.id);
     assert.equal(grade(c, new Int16Array(c.ms * 16)).kind, "quiet");
@@ -237,3 +238,5 @@ test("score-tier boundaries and all wheel rewards",()=>{
  const s={kind:"valid",value:100};assert.deepEqual([0,1,2,3,4,5,6].map(f=>award(s,f).points),[101,150,100,100,105,110,120]);
  const r=setup(2,7);while(r.phase!=="recap")tick(r,r.end);tick(r,r.end);assert.equal(r.phase,"cue");assert.equal(r.round,2);
 });
+
+test("All new packs are selectable and exhaust their own clips",()=>{for(const [folder,count] of [["telugu-mass",5],["anime-domains",5],["meme-voices",2]]){const pool=poolFor(folder);assert.equal(pool.length,count);const deck=deal(folder,pool[0].id,7);assert.equal(deck[0],pool[0].id);assert.equal(new Set(deck.slice(0,count)).size,count);assert(deck.every(id=>pool.some(c=>c.id===id)));}});
