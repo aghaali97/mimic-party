@@ -1,5 +1,92 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"/>
-<meta name="color-scheme" content="dark"/><link rel="icon" href="data:,"/>
-<title>Mimic Party</title><link rel="stylesheet" href="./assets.css"/></head>
-<body><div data-generated-space-root=""></div><script src="./assets.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <base href="./mimic-showdown/game/" />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Mimic Showdown · Voice game</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main>
+      <section id="home" class="entrance">
+        <div class="menu-hero">
+          <div id="menu-stage" aria-hidden="true"></div>
+          <div class="hero-top"><span class="brand-kicker"><span class="mini-bars">▮▮▮</span> THE VOICE PARTY GAME</span><span class="live-pill"><span></span> 40 VOICE CHALLENGES</span></div>
+          <h1 class="sr-only">Mimic Showdown</h1>
+          <div class="hero-bottom"><strong>Listen. Imitate. Laugh.</strong><span>Up to 5 friends. One hilarious take.</span></div>
+        </div>
+        <div class="menu-controls">
+          <div class="menu-heading"><small>WELCOME TO THE LOUNGE</small><h2 id="menu-title">Let's play!</h2><p id="menu-intro">Choose how you want to play.</p></div>
+          <nav id="mode-select" aria-label="Game modes">
+            <button type="button" class="mode-button featured" data-mode="practice"><span class="mode-icon">▶</span><span><strong>Solo practice</strong><small>Warm up and chase your best score</small></span></button>
+            <div id="online" hidden>
+              <button type="button" class="mode-button" data-mode="create"><span class="mode-icon">＋</span><span><strong>Create room</strong><small>Host for up to 5 players</small></span></button>
+              <button type="button" class="mode-button" data-mode="join"><span class="mode-icon">⌁</span><span><strong>Join room</strong><small>Enter a friend's room code</small></span></button>
+            </div>
+          </nav>
+          <form id="form" hidden>
+            <div class="form-top"><button type="button" id="back-menu" aria-label="Back to game modes">Back</button><strong id="setup-title">Game setup</strong></div>
+            <label for="name">Your name</label>
+            <input id="name" value="River" maxlength="16" autocomplete="nickname" required />
+            <div id="join-field" hidden>
+              <label for="code">Room code</label>
+              <div id="public-rooms"></div><input id="code" aria-label="Six-character room code" placeholder="ABC123" maxlength="6" autocapitalize="characters" autocomplete="off"/>
+            </div>
+            <details id="host-config">
+              <summary>Game settings <span id="setup-summary">5 rounds · All voices</span></summary>
+              <div class="config-inner">
+                <label for="rounds">Rounds</label>
+                <select id="rounds"><option value="1">1 · quick test</option><option value="3">3 · short set</option><option selected value="5">5 · full set</option><option value="7">7 · long set</option></select>
+                <label for="pack">Voice pack or category</label>
+                <select id="pack"><option value="all">Shuffle all · 40 clips</option></select>
+                <label for="first">Opening clip</label><select id="first"></select>
+              </div>
+            </details>
+            <button class="primary enter-game" id="enter-game" value="practice">Enter lounge</button>
+            <p id="mode-description">Your recordings stay on this device in solo practice.</p>
+          </form>
+          <details class="help-panel">
+            <summary>How to play</summary>
+            <ol><li>Listen to the selected voice challenge.</li><li>Imitate it together after the countdown.</li><li>Watch the replays, scores and bonus wheel.</li></ol>
+          </details>
+          <p id="hosting">Solo stays on this device. Online rooms share takes with your friends.</p>
+          <div class="menu-footer"><span>VOICE LAB</span><span>SOLO · 1–5 PLAYERS</span><span>WEB EDITION</span></div>
+        </div>
+      </section>
+      <section id="game" hidden>
+        <header>
+          <div id="round-hud"><strong id="tag">ROUND 0 / 5</strong><span id="phase-hud">LOBBY</span></div><div class="headbrand">MIMIC SHOWDOWN</div><div class="header-actions"><button id="settings" aria-label="Settings">⚙</button><button id="leave">QUIT</button></div>
+        </header>
+        <div id="roster" aria-label="Players"></div>
+        <div id="vfx" aria-hidden="true"></div><article id="field"><div id="lounge" aria-hidden="true"></div>
+          <div id="select-icons" hidden aria-hidden="true"><span>♪</span><span>★</span><span>◉</span></div>
+          <div id="lobby-packs" hidden><small>BUILT-IN PACKS</small><button id="all-voices">Voices · All 40 clips</button><small>CUSTOM / COMMUNITY</small><select id="lobby-pack" aria-label="Select sound pack"></select></div>
+          <div id="lobby-players" hidden><small>ROOM</small><strong id="lobby-code"></strong><button id="visibility">PRIVATE</button><div id="lobby-list"></div></div>
+          <small id="label"></small>
+          <h2 id="title" aria-live="polite"></h2><div id="bonus-line" hidden></div><div id="performer-name" hidden></div>
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <div id="target-panel" hidden><strong>Choose a player in secret</strong><div id="targets"></div></div>
+          <div id="record-meter" hidden><span>MIC LEVEL</span><div><i id="mic-level"></i></div></div>
+          <p id="hint"></p><div id="standings" hidden></div><div id="ratings" hidden><h3>What did you think of these Packs?</h3><div id="rating-list"></div><button id="close-ratings">Done</button></div>
+        </article>
+        <div class="track"><div id="bar"></div></div>
+        <footer>
+          <span id="status" role="status"></span><button id="voice-chat" hidden aria-pressed="false">Voice chat</button>
+          <button id="usepad" hidden>Use pad</button
+          ><button id="action" class="primary" hidden></button
+          ><button id="pad" hidden>Hold for sound</button>
+        </footer>
+      </section>
+      <dialog id="settings-dialog"><h2>Settings</h2><label><input id="sfx-toggle" type="checkbox" checked> Sound effects</label><button id="close-settings">Done</button></dialog>
+      <aside id="alert" role="alert" hidden>
+        <span id="message"></span><button id="dismiss">OK</button>
+      </aside>
+    </main>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
