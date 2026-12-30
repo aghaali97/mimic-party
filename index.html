@@ -60,7 +60,7 @@
       </section>
       <section id="game" hidden>
         <header>
-          <div id="round-hud"><strong id="tag">ROUND 0 / 5</strong><span id="phase-hud">LOBBY</span></div><div class="headbrand">MIMIC SHOWDOWN</div><div class="header-actions"><button id="settings" aria-label="Settings">⚙</button><button id="leave">QUIT</button></div>
+          <div id="round-hud"><strong id="tag">ROUND 0 / 5</strong><span id="phase-hud">LOBBY</span></div><div class="headbrand">MIMIC SHOWDOWN</div><div class="header-actions"><button id="leave" type="button" aria-label="Quit game" title="Quit game"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/><path d="M10 12h11m-5-5 5 5-5 5"/></svg></button></div>
         </header>
         <div id="roster" aria-label="Players"></div>
         <div id="vfx" aria-hidden="true"></div><article id="field"><div id="lounge" aria-hidden="true"></div>
@@ -72,17 +72,14 @@
           <canvas id="wave" aria-hidden="true"></canvas>
           <div id="target-panel" hidden><strong>Choose a player in secret</strong><div id="targets"></div></div>
           <div id="record-meter" hidden><span>MIC LEVEL</span><div><i id="mic-level"></i></div></div>
-          <p id="hint"></p><div id="standings" hidden></div><div id="ratings" hidden><h3>What did you think of these Packs?</h3><div id="rating-list"></div><button id="close-ratings">Done</button></div>
+          <p id="hint" role="status" aria-live="polite" aria-atomic="true"></p><div id="standings" hidden></div><div id="ratings" hidden><h3>What did you think of these Packs?</h3><div id="rating-list"></div><button id="close-ratings">Done</button></div>
         </article>
         <div class="track"><div id="bar"></div></div>
         <footer>
           <span id="status" role="status"></span><button id="voice-chat" hidden aria-pressed="false">Voice chat</button>
-          <button id="usepad" hidden>Use pad</button
-          ><button id="action" class="primary" hidden></button
-          ><button id="pad" hidden>Hold for sound</button>
+          <button id="action" class="primary" hidden></button>
         </footer>
       </section>
-      <dialog id="settings-dialog"><h2>Settings</h2><label><input id="sfx-toggle" type="checkbox" checked> Sound effects</label><button id="close-settings">Done</button></dialog>
       <aside id="alert" role="alert" hidden>
         <span id="message"></span><button id="dismiss">OK</button>
       </aside>

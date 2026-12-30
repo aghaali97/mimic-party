@@ -70,13 +70,16 @@ function choices() {
 pack.onchange = choices;
 choices();
 $("lobby-pack").replaceChildren(...Array.from(pack.children,n=>n.cloneNode(true)));
-let sfxEnabled=true;
-try{sfxEnabled=localStorage.getItem("parade-sfx")!=="off";}catch{}
-$("sfx-toggle").checked=sfxEnabled;
-$("sfx-toggle").onchange=()=>{sfxEnabled=$("sfx-toggle").checked;try{localStorage.setItem("parade-sfx",sfxEnabled?"on":"off");}catch{}};
-$("settings").onclick=()=>$("settings-dialog").showModal();
-$("close-settings").onclick=()=>$("settings-dialog").close();
-const sfx=(kind,value)=>{if(sfxEnabled)uiSfx(ac,kind,value);};
+const sfx=(kind,value)=>uiSfx(ac,kind,value);
+function setHint(text) {
+  const hint = $("hint");
+  if (hint.textContent === text) return;
+  hint.textContent = text;
+  if (!reduce.matches && hint.animate) hint.animate(
+    [{opacity:.72,transform:"translateY(4px)"},{opacity:1,transform:"none"}],
+    {duration:210,easing:"ease-out"}
+  );
+}
 async function loadPublicRooms(){try{
  const rooms=await (await fetch(new URL("public",base),{cache:"no-store"})).json(),list=$("public-rooms");list.replaceChildren();
  if(!Array.isArray(rooms)||!rooms.length)return;
@@ -296,58 +299,11 @@ async function context() {
   if (!ac) ac = new AudioContext();
   await ac.resume();
 }
-let padTone,
-  padVolume,
-  connecting = false;
-const pad = $("pad");
-function padDown() {
-  if (!padVolume || view?.phase !== "take" || now() >= view.end) return;
-  padVolume.gain.setTargetAtTime(0.3, ac.currentTime, 0.005);
-  pad.classList.add("pressed");
-}
-function padUp() {
-  if (padVolume) padVolume.gain.setTargetAtTime(0, ac.currentTime, 0.008);
-  pad.classList.remove("pressed");
-}
-pad.onpointerdown = (e) => {
-  if (!e.isPrimary || e.button !== 0) return;
-  pad.setPointerCapture(e.pointerId);
-  padDown();
-};
-pad.onlostpointercapture = pad.onpointerup = pad.onpointercancel = padUp;
-pad.oncontextmenu = (e) => e.preventDefault();
-window.addEventListener("blur", padUp);
-window.addEventListener("keydown", (e) => {
-  if (
-    !pad.hidden &&
-    (e.code === "Space" || (e.code === "Enter" && e.target === pad))
-  ) {
-    e.preventDefault();
-    if (!e.repeat) padDown();
-  }
-});
-window.addEventListener("keyup", (e) => {
-  if (e.code === "Space" || e.code === "Enter") padUp();
-});
-function connectPad() {
-  // A continuous noise source ensures the audio worklet also receives silence between taps.
-  const buffer = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
-  const channel = buffer.getChannelData(0);
-  for (let i = 0; i < channel.length; i++) channel[i] = Math.random() * 2 - 1;
-  padVolume = ac.createGain();
-  padVolume.gain.value = 0;
-  padTone = ac.createBufferSource();
-  padTone.buffer = buffer;
-  padTone.loop = true;
-  padTone.connect(padVolume);
-  padVolume.connect(ac.destination);
-  padTone.start();
-  return padVolume;
-}
-async function mic(usePad = false) {
+let connecting = false;
+async function mic() {
   await context();
-  if (padVolume || stream?.getAudioTracks()[0]?.readyState === "live") return;
-  if ((!usePad && !navigator.mediaDevices?.getUserMedia) || !ac.audioWorklet)
+  if (stream?.getAudioTracks()[0]?.readyState === "live") return;
+  if (!navigator.mediaDevices?.getUserMedia || !ac.audioWorklet)
     throw Error("Microphone needs HTTPS or localhost and a current browser.");
   if (!gate) {
     await ac.audioWorklet.addModule(new URL("./capture.mjs",import.meta.url));
@@ -376,8 +332,7 @@ async function mic(usePad = false) {
       await upload(pending);
     };
   }
-  if (!usePad)
-    stream = await navigator.mediaDevices.getUserMedia({
+  stream = await navigator.mediaDevices.getUserMedia({
       audio: {
         echoCancellation: true,
         noiseSuppression: false,
@@ -385,31 +340,24 @@ async function mic(usePad = false) {
       },
       video: false,
     });
-  const src = usePad ? connectPad() : ac.createMediaStreamSource(stream);
+  const src = ac.createMediaStreamSource(stream);
   analyser = ac.createAnalyser();
   analyser.fftSize = 512;
   src.connect(analyser);
   src.connect(gate);
-  if (!usePad)
-    stream.getAudioTracks()[0].onended = () => {
+  stream.getAudioTracks()[0].onended = () => {
       unlock = false;
       if (view) paint(view);
       note("Mic disconnected. Use Enable mic to resume.");
     };
   unlock = true;
-  if(!local&&!usePad&&stream&&typeof RTCPeerConnection!=="undefined"&&!chat){
+  if(!local&&stream&&typeof RTCPeerConnection!=="undefined"&&!chat){
     chat=new RoomChat({ac,stream,request,now,me:session.id,notify:updateChat});
   }
   updateChat();
 }
 function stopMic() {
   chat?.close();chat=null;
-  padUp();
-  padTone?.stop();
-  padTone?.disconnect();
-  padVolume?.disconnect();
-  padTone = padVolume = null;
-  pad.hidden = true;
   gate?.port.postMessage(null);
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
@@ -488,7 +436,7 @@ function media() {
   if (
     (s.phase === "count" || s.phase === "take") &&
     gate &&
-    (stream || padVolume) &&
+    stream?.getAudioTracks()[0]?.readyState === "live" &&
     arm !== id &&
     !s.received.includes(s.me)
   ) {
@@ -609,8 +557,8 @@ function paint(s) {
           (s.rounds === 1 ? "" : "s"),
         local ? "Solo practice" : "Room " + (session?.code || ""),
         local
-          ? "Enable your mic, then start. A single take is recorded after each countdown. Your voice stays in this tab."
-          : "Enable your mic to record takes and join live voice chat with friends. Use headphones. Toggle chat separately any time.",
+          ? "Enable your mic to imitate the sounds. Solo takes stay on this device."
+          : "Enable your mic to record your take and chat with friends.",
       ],
       cue: [
         "ANNOUNCE",
@@ -622,8 +570,8 @@ function paint(s) {
         voice.title,
         "Listen carefully to the demo",
       ],
-      count: ["GET READY", "3", "Everyone at once - one shot only!"],
-      take: ["RECORDING", "GO!", "Everyone at once - one shot only!"],
+      count: ["GET READY", "3", "Everyone at once. One shot only!"],
+      take: ["RECORDING", "GO!", "Imitate the sound now!"],
       seal: [
         "PROCESSING",
         "Analyzing…",
@@ -687,7 +635,7 @@ function paint(s) {
     if (phase === "recap") estimate = null;
     $("label").textContent = label;
     $("title").textContent = title;
-    $("hint").textContent = hint;
+    setHint(hint);
     if (!reduce.matches && !["reveal","count","take"].includes(phase))
       $("title").animate(
         [
@@ -722,7 +670,7 @@ function paint(s) {
     btn.disabled = !host;
   } else if (
     !unlock ||
-    (!padVolume && stream?.getAudioTracks()[0]?.readyState !== "live") ||
+    stream?.getAudioTracks()[0]?.readyState !== "live" ||
     ac?.state !== "running" ||
     (h && !me.ready)
   )
@@ -734,29 +682,14 @@ function paint(s) {
   } else if (h) {
     btn.textContent = "Unready";
   } else btn.hidden = true;
-  $("usepad").hidden = !(h && !unlock);
-  $("usepad").disabled = connecting;
   if (h && !unlock)
-    $("hint").textContent = local
-      ? "Use your mic to copy each sound, or choose the pad to play without a mic. Solo takes stay on this device."
-      : "Enable your mic to record and speak live with room members, or use the pad without a mic. Headphones recommended.";
-  if (h && padVolume)
-    $("hint").textContent =
-      "Pad ready · Mic off. After the countdown, hold and release the sound button or Space to match the rhythm." +
-      (local ? "" : " Your pad take is shared with this room.");
+    setHint(local
+      ? "Enable your mic to imitate the sounds. Solo takes stay on this device."
+      : "Enable your mic to record your take and chat with friends.");
   else if (h && unlock)
-    $("hint").textContent = local
-      ? "Mic ready. Imitate the sound after the countdown."
-      : "Mic ready. Each player gets one take after the countdown.";
-  pad.hidden = !(padVolume && phase === "take");
-  if (pad.hidden) padUp();
-  if (padVolume && phase === "count")
-    $("hint").textContent =
-      "Get ready to hold and release the sound button or Space.";
-  if (!pad.hidden) {
-    $("label").textContent = "RHYTHM PAD";
-    $("hint").textContent = "Hold the button or Space for each burst of sound.";
-  }
+    setHint(host
+      ? (s.players.every(p=>p.ready) ? "Everyone ready! Start the game." : "Mic ready! Waiting for everyone.")
+      : "Mic ready! Wait for the host to start.");
   if (connecting) btn.disabled = true;
   if (h && unlock && !me.ready) {
     btn.disabled = true;
@@ -798,11 +731,9 @@ $("form").onsubmit = async (e) => {
     buttons.forEach((b) => (b.disabled = false));
   }
 };
-$("usepad").onclick = $("action").onclick = async (event) => {
+$("action").onclick = async () => {
   if (connecting) return;
-  const usePad = event.currentTarget === $("usepad");
   const t = $("action").textContent;
-  $("usepad").disabled = true;
   $("action").disabled = true;
   try {
     if (t === "Enable mic") {
@@ -810,7 +741,7 @@ $("usepad").onclick = $("action").onclick = async (event) => {
       $("alert").hidden = true;
       $("status").textContent = "Loading clips…";
       await context();
-      await mic(usePad);
+      await mic();
       await preload(view);
       if (view.phase === "lobby") {
         if (local) {
@@ -841,9 +772,9 @@ $("usepad").onclick = $("action").onclick = async (event) => {
     }
     note(
       e.name === "NotFoundError"
-        ? "No microphone found. Choose Use pad to play by touch or keyboard."
+        ? "No microphone found. Connect a microphone and try again."
         : e.name === "NotAllowedError"
-          ? "Mic blocked. Allow it in browser settings or choose Use pad."
+          ? "Microphone access blocked. Allow microphone access in your browser and try again."
           : e.message,
     );
     $("action").disabled = false;
@@ -889,7 +820,7 @@ function showTargets(s) {
       for(const x of list.children)x.disabled=true;
       try{
         await request("target",{target:q.id});
-        lockedTarget=id;s.target=q.id;panel.hidden=true;$("hint").textContent=q.id?"Secret sabotage locked!":"Sabotage skipped.";
+        lockedTarget=id;s.target=q.id;panel.hidden=true;setHint(q.id?"Secret sabotage locked!":"Sabotage skipped.");
       }catch(e){note(e.message);for(const x of list.children)x.disabled=false;}
     };
     list.append(b);
@@ -939,7 +870,7 @@ function frame(t) {
       if (signal.some((v) => Math.abs(v) > 0.003)) audibleId = didPlay;
     }
     const text =
-      (ph === "take" && !padVolume
+      (ph === "take"
         ? "Recording · "
         : (ph === "listen" || ph === "play") &&
             audibleId &&
@@ -970,7 +901,7 @@ function frame(t) {
     if(spin?.settled && $("title").textContent !== badges[index]){
       $("label").textContent = spin.bonus ? "BONUS UNLOCKED" : "SABOTAGE!";
       $("title").textContent = badges[index];
-      $("hint").textContent = isSabotage(index) && !view.solo && view.players.length>1 ? "Choose a player to sabotage next round." : notes[index];
+      setHint(isSabotage(index) && !view.solo && view.players.length>1 ? "Choose a player to sabotage next round." : notes[index]);
     }
     if(spin?.settled)showTargets(view);
     return;

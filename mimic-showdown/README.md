@@ -18,6 +18,6 @@ node --test
 
 The Worker entry is `dist/server/index.js`; it needs a D1 database binding named `DB` and the SQL migrations under `drizzle/`. The game browser source is in `game/`, with the original clips and manifests under `voices/`. The bundle verifies every MP3 hash. Rebuild the reference RMS and pitch contour catalog with `python3 scripts/catalog.py`.
 
-The site serves its own frontend and room API; the existing GitHub Pages origin can use the same room API via an origin-specific CORS policy. The GitHub frontend hosts the game and audio assets there, so the owner can retain the existing Pages link without a second multiplayer database. Room seat keys authenticate room actions. Rooms expire after around 15 minutes without contact; current takes are dropped after the round. Use pad is optional microphone-free practice and testing.
+The site serves its own frontend and room API; the existing GitHub Pages origin can use the same room API via an origin-specific CORS policy. The GitHub frontend hosts the game and audio assets there, so the owner can retain the existing Pages link without a second multiplayer database. Room seat keys authenticate room actions. Rooms expire after around 15 minutes without contact; current takes are dropped after the round. A microphone is required for recording and play.
 
 The lounge has a shared 3D character and stage, with a lightweight animated fallback for browsers without WebGL. Score effects and interface sound effects are separate from the voice challenges.
