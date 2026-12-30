@@ -9,7 +9,7 @@ const files = Object.fromEntries(
     "app.mjs",
     "rules.mjs",
     "catalog.mjs",
-    "capture.mjs", "chat.mjs", "pitch.mjs", "effects.mjs",
+    "capture.mjs", "capture-timing.mjs", "chat.mjs", "pitch.mjs", "effects.mjs",
     "style.css",
     "lounge.mjs", "wheel.mjs", "lounge3d.mjs", "performance.mjs", "lounge-bg.svg", "lounge-mobile.svg",
     "vendor/three.module.min.js", "vendor/three.core.min.js", "vendor/RoundedBoxGeometry.js", "vendor/THREE-LICENSE.txt",

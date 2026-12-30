@@ -1,3 +1,4 @@
+import { captureSpec, capturePcm16, inputLatencyMs, CAPTURE_PRE_MS } from "./capture-timing.mjs";
 import {uiSfx,scoreTier,stageFX} from "./effects.mjs";
 import {RoomChat} from "./chat.mjs";
 import {spinState,drawWheel} from "./wheel.mjs";
@@ -21,7 +22,7 @@ import {
   rematch,
   total,
   winners,
-  snapshot, chooseTarget, replayEffect, roundWinners, chatOpen, isSabotage, deal,
+  snapshot, chooseTarget, replayEffect, roundWinners, chatOpen, isSabotage, deal, recordingWindow, projectRecordingPhase,
 } from "./rules.mjs";
 const $ = (id) => document.getElementById(id);
 const pack = $("pack"),
@@ -150,6 +151,7 @@ $("online").hidden = true;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 let ac,
   stream,
+  micSource,
   gate,
   analyser,
   source,
@@ -299,7 +301,7 @@ async function context() {
   if (!ac) ac = new AudioContext();
   await ac.resume();
 }
-let connecting = false;
+let connecting = false, micReady, captureLatency=0;
 async function mic() {
   await context();
   if (stream?.getAudioTracks()[0]?.readyState === "live") return;
@@ -312,23 +314,14 @@ async function mic() {
     mute.gain.value = 0;
     gate.connect(mute).connect(ac.destination);
     gate.port.onmessage = async ({ data }) => {
-      if (data.id !== arm || !view || !["take", "seal"].includes(view.phase))
-        return;
-      const N = current(view).ms * 16,
-        samples = new Int16Array(N),
-        ratio = ac.sampleRate / RATE;
-      for (let i = 0; i < N; i++) {
-        const a = Math.round(i * ratio),
-          b = Math.round((i + 1) * ratio);
-        let v = 0;
-        for (let j = a; j < b; j++) v += data.pcm[j] || 0;
-        samples[i] = Math.max(
-          -32768,
-          Math.min(32767, Math.round((v * 32767) / Math.max(1, b - a))),
-        );
-      }
-      estimate = grade(current(view), samples);
-      pending = { samples, match: view.match, round: view.round };
+      if(data.type==="input-ready"){micReady?.();return;}
+      const s=projectRecordingPhase(view,now());
+      if(data.id!==arm || !s || data.id!==[s.match,s.round].join(".") || !["take","seal"].includes(s.phase))return;
+      const samples=capturePcm16(data.pcm,ac.sampleRate,current(s).ms,captureLatency);
+      if(data.missing>ac.sampleRate*(CAPTURE_PRE_MS+40)/1000)
+        note("Your mic started late this round. Keep the game open and check your connection.");
+      estimate=grade(current(s),samples);
+      pending={samples,match:s.match,round:s.round};
       await upload(pending);
     };
   }
@@ -340,16 +333,24 @@ async function mic() {
       },
       video: false,
     });
-  const src = ac.createMediaStreamSource(stream);
-  analyser = ac.createAnalyser();
-  analyser.fftSize = 512;
-  src.connect(analyser);
-  src.connect(gate);
-  stream.getAudioTracks()[0].onended = () => {
-      unlock = false;
-      if (view) paint(view);
-      note("Mic disconnected. Use Enable mic to resume.");
-    };
+  captureLatency=inputLatencyMs(stream.getAudioTracks()[0]);
+  // Wait for actual input frames before marking this player ready.
+  const warm=new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>{micReady=null;reject(Error("Microphone is not sending audio. Reconnect it and try again."));},3500);
+    micReady=()=>{clearTimeout(timeout);micReady=null;resolve();};
+  });
+  gate.port.postMessage({type:"enable"});
+  micSource=ac.createMediaStreamSource(stream);
+  analyser=ac.createAnalyser();
+  analyser.fftSize=512;
+  micSource.connect(analyser);
+  micSource.connect(gate);
+  await warm;
+  stream.getAudioTracks()[0].onended=()=>{
+    stopMic();
+    if(view)paint(view);
+    note("Mic disconnected. Use Enable mic to resume.");
+  };
   unlock = true;
   if(!local&&stream&&typeof RTCPeerConnection!=="undefined"&&!chat){
     chat=new RoomChat({ac,stream,request,now,me:session.id,notify:updateChat});
@@ -359,6 +360,7 @@ async function mic() {
 function stopMic() {
   chat?.close();chat=null;
   gate?.port.postMessage(null);
+  micSource?.disconnect();micSource=null;analyser=null;
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
   unlock = false;
@@ -416,9 +418,19 @@ function play(samples, at, id) {
 }
 let cached,
   loading = false;
+function armRecorder(s) {
+  const window=recordingWindow(s);
+  if(!window || !ac || ac.state!=="running" || !gate ||
+     stream?.getAudioTracks()[0]?.readyState!=="live" || s.received.includes(s.me)) return;
+  const id=[s.match,s.round].join(".");
+  if(arm===id || now()>=window.end)return;
+  arm=id;
+  gate.port.postMessage(captureSpec(window,now(),ac.currentTime,id));
+}
 function media() {
   const s = view;
   if (!s || !ac || ac.state !== "running") return;
+  armRecorder(s);
   const id = [s.match, s.round].join("."),
     who = s.order[s.i],
     clip = id + "/" + who;
@@ -432,22 +444,6 @@ function media() {
           if (view === s) media();
         })
         .catch((e) => note(e.message));
-  }
-  if (
-    (s.phase === "count" || s.phase === "take") &&
-    gate &&
-    stream?.getAudioTracks()[0]?.readyState === "live" &&
-    arm !== id &&
-    !s.received.includes(s.me)
-  ) {
-    const at = s.phase === "count" ? s.end : s.at;
-    if (now() - at > 250) return;
-    arm = id;
-    gate.port.postMessage({
-      id,
-      start: ac.currentTime + (at - now()) / 1000,
-      seconds: current(s).ms / 1000,
-    });
   }
   if (["focus", "play"].includes(s.phase) && s.received.includes(who)) {
     if (cached?.id === clip) {
@@ -476,6 +472,9 @@ function media() {
   }
 }
 function paint(s) {
+  // Arm before rendering or processing any network-driven UI updates.
+  armRecorder(s);
+  s=projectRecordingPhase(s,now());
   view = s;
   try{lounge??=mountLounge($("lounge"),now);lounge?.update(s);if(stageMeter&&ac)lounge?.meter(stageMeter,ac.sampleRate);}catch(e){console.warn("Lounge view fallback",e.message);}
   const voice = current(s);
@@ -533,7 +532,7 @@ function paint(s) {
     if (["lobby", "cue", "recap", "final"].includes(phase)) {
       cached = null;
       pending = null;
-      arm = "";
+      if(phase!=="cue")arm = "";
     }
     if (phase === "final") stopMic();
     if (phase === "lobby" && ac) preload(s).catch(() => {});
@@ -556,9 +555,7 @@ function paint(s) {
           " round" +
           (s.rounds === 1 ? "" : "s"),
         local ? "Solo practice" : "Room " + (session?.code || ""),
-        local
-          ? "Enable your mic to imitate the sounds. Solo takes stay on this device."
-          : "Enable your mic to record your take and chat with friends.",
+        "Enable your mic to imitate the sound.",
       ],
       cue: [
         "ANNOUNCE",
@@ -683,9 +680,7 @@ function paint(s) {
     btn.textContent = "Unready";
   } else btn.hidden = true;
   if (h && !unlock)
-    setHint(local
-      ? "Enable your mic to imitate the sounds. Solo takes stay on this device."
-      : "Enable your mic to record your take and chat with friends.");
+    setHint("Enable your mic to imitate the sound.");
   else if (h && unlock)
     setHint(host
       ? (s.players.every(p=>p.ready) ? "Everyone ready! Start the game." : "Mic ready! Waiting for everyone.")
@@ -853,6 +848,9 @@ function frame(t) {
   requestAnimationFrame(frame);
   if (!view || document.hidden || t - lastFrame < 32) return;
   lastFrame = t;
+  // Do not wait for a server poll to show GO or close the recording UI.
+  const projected=projectRecordingPhase(view,now());
+  if(projected!==view)paint(projected);
   updateChat();
   const { seconds, progress } = clock(view, now()),
     ph = view.phase;
@@ -952,11 +950,11 @@ requestAnimationFrame(frame);
 document.addEventListener("visibilitychange", async () => {
   if (!view) return;
   if(document.hidden){chat?.update(null);return;}
-  if (!local)
+  if (!local && !recordingWindow(view))
     try {
       await sync();
     } catch {}
-  else update();
+  else if(local) update();
   paint(view);
 });
 (async () => {

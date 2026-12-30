@@ -15,4 +15,6 @@ test("exit is a labelled icon and phase guidance is a live announcement",()=>{
   assert.match(html,/<p id="hint"[^>]+aria-live="polite"/);
   assert.match(client,/setHint\(hint\)/);
   assert.match(client,/Imitate the sound now!/);
+  assert.match(client,/setHint\("Enable your mic to imitate the sound\."\)/);
+  assert.doesNotMatch(client,/Enable your mic to imitate the sounds/);
 });

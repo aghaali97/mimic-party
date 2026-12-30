@@ -192,17 +192,38 @@ export function join(r, p) {
   r.players.push(p);
   r.version++;
 }
+// Shared deterministic deadlines: server and client use exactly the same durations.
+function phaseMillis(r, key) {
+  return key === "listen" ? current(r).ms + 300
+    : key === "take" || key === "play" ? current(r).ms
+    : key === "wheel" && r.players.length === 1 ? 4600 : duration[key];
+}
 export function phase(r, key, at) {
   r.phase = key;
   r.at = at;
-  const ms =
-    key === "listen"
-      ? current(r).ms + 300
-      : key === "take" || key === "play"
-        ? current(r).ms
-        : key === "wheel" && r.players.length===1 ? 4600 : duration[key];
+  const ms = phaseMillis(r, key);
   r.end = ms ? at + ms : null;
   r.version++;
+}
+// The recording window is known before countdown polling begins.
+export function recordingWindow(s) {
+  if (!s || s.end === null) return null;
+  const ms = current(s).ms;
+  const at = s.phase === "cue" ? s.end + phaseMillis(s,"listen") + duration.count
+    : s.phase === "listen" ? s.end + duration.count
+    : s.phase === "count" ? s.end
+    : s.phase === "take" ? s.at : null;
+  return at === null ? null : {at, end:at+ms, ms};
+}
+// Only predict deterministic presentation phases. Scores, wheel and replay stay server-authoritative.
+export function projectRecordingPhase(s, now) {
+  const next = {cue:"listen",listen:"count",count:"take",take:"seal"};
+  let v=s;
+  while(v?.end !== null && next[v?.phase] && now >= v.end) {
+    const phase = next[v.phase], at = v.end;
+    v = {...v, phase, at, end:at+phaseMillis(v,phase)};
+  }
+  return v;
 }
 export function start(r, who, now) {
   if (r.host !== who || r.phase !== "lobby" || !r.players.every((p) => p.ready))
