@@ -1,6 +1,12 @@
 # Mimic Showdown 🎙️
 
-**Play now:** [GitHub Pages](https://aghaali97.github.io/mimic-party/) · [Live game](https://mimic-showdown.sssh-abd-6291.chatgpt.site/)
+## 🎮 [PLAY MIMIC SHOWDOWN NOW](https://aghaali97.github.io/mimic-party/)
+
+**Direct game link:** https://aghaali97.github.io/mimic-party/
+
+Open in Chrome on your phone or PC. Anyone can play without a GitHub account.
+
+[Alternate live game link](https://mimic-showdown.sssh-abd-6291.chatgpt.site/)
 
 Mimic Showdown is a voice-imitation party game for phone and PC web browsers.
 
