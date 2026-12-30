@@ -165,7 +165,7 @@ test("Each published MP3 matches the catalog and all source manifests", async ()
     assert.equal(digest, ref.sha256);
     unique.add(digest);
   }
-  assert.equal(unique.size, 52);
+  assert.equal(unique.size, 53);
 });
 test("GitHub Pages may use the existing live room service; other origins may not",async()=>{
  const env=database(),site="https://game.invalid/room-api/",origin="https://aghaali97.github.io";

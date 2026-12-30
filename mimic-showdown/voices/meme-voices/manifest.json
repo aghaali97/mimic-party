@@ -34,6 +34,23 @@
       "sourceType": "user-linked-spoken-meme",
       "sourceUrl": "https://www.myinstants.com/en/instant/iss-sajjan-ko-kya-takleef-hai-bhai-9548/",
       "licenseStatus": "third-party recording; attribution does not imply a commercial license"
+    },
+    {
+      "id": "meme-voices-03-chalo",
+      "file": "meme-voices-03-chalo.mp3",
+      "title": "Chalo",
+      "category": "reactions",
+      "language": "hi",
+      "voice": "Hindi dialogue",
+      "transcript": "चलो!",
+      "difficulty": "easy",
+      "enabled": true,
+      "bytes": 46893,
+      "sha256": "2c7d73f09622a83c2cd03eeea6155023251db7a25dd37dac054488fd15963c49",
+      "durationSec": 1.44,
+      "sourceType": "user-linked-spoken-meme",
+      "sourceUrl": "https://www.myinstants.com/en/instant/chalo-9295/",
+      "licenseStatus": "third-party recording; attribution does not imply a commercial license"
     }
   ]
 }
