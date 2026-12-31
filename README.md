@@ -1,12 +1,12 @@
 # Mimic Showdown 🎙️
 
-## 🎮 [PLAY MIMIC SHOWDOWN NOW](https://aghaali97.github.io/mimic-party/)
+## 🎮 [PLAY MIMIC SHOWDOWN NOW](https://mimic-showdown.sssh-abd-6291.chatgpt.site/)
 
-**Direct game link:** https://aghaali97.github.io/mimic-party/
+**Direct game link:** https://mimic-showdown.sssh-abd-6291.chatgpt.site/
 
 Open in Chrome on your phone or PC. Anyone can play without a GitHub account.
 
-[Alternate live game link](https://mimic-showdown.sssh-abd-6291.chatgpt.site/)
+[Play on GitHub Pages](https://ssh-abedi.github.io/mimic-party/)
 
 Mimic Showdown is a voice-imitation party game for phone and PC web browsers.
 
@@ -15,7 +15,7 @@ Mimic Showdown is a voice-imitation party game for phone and PC web browsers.
 - Waveform, pitch and timing accuracy scores, with tomatoes or confetti/roses and bonus score roll-ups.
 - Five-round matches with a seven-slot bonus/sabotage wheel; seven-round matches omit the wheel.
 - Lobby voice chat, mute/unmute phases, reconnecting, public/private rooms and pack ratings.
-- All 40 original supplied MP3 challenges preserved in the two packs.
+- All 40 original supplied challenges plus 13 new Telugu, Japanese anime and meme voice challenges; 53 clips across five packs.
 
 ## Current version
 

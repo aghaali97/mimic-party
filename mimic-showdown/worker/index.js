@@ -309,7 +309,7 @@ async function command(req, db, action) {
   }
   throw new Problem("Room busy. Try again.", 503);
 }
-const pagesOrigin = "https://aghaali97.github.io";
+const pagesOrigin = "https://ssh-abedi.github.io";
 const corsHeaders = {
   "Access-Control-Allow-Origin": pagesOrigin,
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",

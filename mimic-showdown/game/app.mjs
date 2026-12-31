@@ -144,7 +144,7 @@ async function preload(s) {
     await Promise.all(ids.slice(i, i + 3).map(loadVoice));
 }
 // GitHub Pages hosts the same static game; only room commands use the live backend.
-const githubPages = location.origin === "https://aghaali97.github.io";
+const githubPages = location.origin === "https://ssh-abedi.github.io";
 const base = new URL(githubPages ? "https://mimic-showdown.sssh-abd-6291.chatgpt.site/room-api/" : "./room-api/", location.href);
 const voiceRoot = githubPages ? new URL("../",import.meta.url) : new URL("./",import.meta.url);
 $("online").hidden = true;

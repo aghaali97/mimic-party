@@ -168,7 +168,7 @@ test("Each published MP3 matches the catalog and all source manifests", async ()
   assert.equal(unique.size, 53);
 });
 test("GitHub Pages may use the existing live room service; other origins may not",async()=>{
- const env=database(),site="https://game.invalid/room-api/",origin="https://aghaali97.github.io";
+ const env=database(),site="https://game.invalid/room-api/",origin="https://ssh-abedi.github.io";
  const pre=await worker.fetch(new Request(site+"create",{method:"OPTIONS",headers:{Origin:origin,"Access-Control-Request-Method":"POST","Access-Control-Request-Headers":"content-type,x-room,x-seat"}}),env);
  assert.equal(pre.status,204);assert.equal(pre.headers.get("Access-Control-Allow-Origin"),origin);assert.match(pre.headers.get("Access-Control-Allow-Headers"),/X-Seat/);
  const denied=await worker.fetch(new Request(site+"create",{method:"OPTIONS",headers:{Origin:"https://other.invalid"}}),env);assert.equal(denied.status,403);assert(!denied.headers.has("Access-Control-Allow-Origin"));
