@@ -6,7 +6,7 @@
 
 Open in Chrome on your phone or PC. Anyone can play without a GitHub account.
 
-[Play on GitHub Pages](https://ssh-abedi.github.io/mimic-party/)
+[Play on GitHub Pages](https://ssh-abedi.github.io/Mimic-Showdown/)
 
 Mimic Showdown is a voice-imitation party game for phone and PC web browsers.
 
